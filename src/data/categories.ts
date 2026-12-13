@@ -1,12 +1,18 @@
 import { WasteCategory, WasteListing } from '../types/marketplace';
+import heroFieldsImg from '../assets/images/hero_karnataka_fields_1797168444972.jpg';
+import problemResidueImg from '../assets/images/problem_agri_residue_1797168445257.jpg';
+import paddyStrawImg from '../assets/images/waste_paddy_straw_1797168448050.jpg';
+import sugarcaneBagasseImg from '../assets/images/waste_sugarcane_bagasse_1797168448812.jpg';
+import coconutHuskImg from '../assets/images/waste_coconut_husk_1797168449138.jpg';
+import arecanutGroundnutImg from '../assets/images/waste_arecanut_groundnut_1797168448692.jpg';
 
 export const ASSETS = {
-  heroFields: '/src/assets/images/hero_karnataka_fields_1797168444972.jpg',
-  problemResidue: '/src/assets/images/problem_agri_residue_1797168445257.jpg',
-  paddyStraw: '/src/assets/images/waste_paddy_straw_1797168448050.jpg',
-  sugarcaneBagasse: '/src/assets/images/waste_sugarcane_bagasse_1797168448812.jpg',
-  coconutHusk: '/src/assets/images/waste_coconut_husk_1797168449138.jpg',
-  arecanutGroundnut: '/src/assets/images/waste_arecanut_groundnut_1797168448692.jpg',
+  heroFields: heroFieldsImg,
+  problemResidue: problemResidueImg,
+  paddyStraw: paddyStrawImg,
+  sugarcaneBagasse: sugarcaneBagasseImg,
+  coconutHusk: coconutHuskImg,
+  arecanutGroundnut: arecanutGroundnutImg,
 } as const;
 
 export const KARNATAKA_DISTRICTS: string[] = [
