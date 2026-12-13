@@ -289,7 +289,7 @@ export function HomepageSections({
   return (
     <div id="top">
       {/* 1. HERO SECTION */}
-      <section className="relative min-h-[680px] lg:min-h-[740px] flex items-center overflow-hidden bg-[#103B29]">
+      <section className="relative min-h-[680px] lg:min-h-[740px] flex items-center overflow-hidden bg-[#1B1F1D]">
         <img
           src={ASSETS.heroFields}
           alt="Harvested paddy fields in India at golden hour with an Indian farmer examining bundled agricultural straw"
@@ -297,11 +297,11 @@ export function HomepageSections({
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#103B29]/92 via-[#103B29]/75 to-[#103B29]/40"
+          className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#103B29]/85 via-transparent to-[#103B29]/35"
+          className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15"
           aria-hidden="true"
         />
 
