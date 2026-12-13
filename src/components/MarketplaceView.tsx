@@ -10,6 +10,7 @@ import {
   ChevronRight,
   ClipboardList,
   Eye,
+  Globe2,
   Image as ImageIcon,
   LayoutDashboard,
   Map as MapIcon,
@@ -23,6 +24,11 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { KARNATAKA_DISTRICTS, WASTE_CATEGORIES } from '../data/categories';
+import {
+  INDIA_STATES,
+  INDIA_STATE_BY_ID,
+  getDistrictsForState,
+} from '../data/indiaStates';
 import {
   AvailabilityWindow,
   BuyerRequirement,
@@ -116,6 +122,8 @@ export function MarketplaceView({
   const [viewMode, setViewMode] = useState<'all' | 'saved'>('all');
   const [pricingTermsFilter, setPricingTermsFilter] = useState<'all' | PricingLabel>('all');
   const [showMap, setShowMap] = useState(false);
+  const [showStatePanel, setShowStatePanel] = useState(false);
+  const [stateSearch, setStateSearch] = useState('');
   const [showAlertsPanel, setShowAlertsPanel] = useState(false);
   const [showBuyerReqPanel, setShowBuyerReqPanel] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
@@ -373,12 +381,26 @@ export function MarketplaceView({
 
             <button
               type="button"
+              onClick={() => setShowStatePanel((prev) => !prev)}
+              aria-pressed={showStatePanel || (filters.state !== undefined && filters.state !== 'all')}
+              className={toolbarBtnClass(
+                showStatePanel || (filters.state !== undefined && filters.state !== 'all')
+              )}
+            >
+              <Globe2 className="h-4 w-4" aria-hidden="true" />
+              {filters.state && filters.state !== 'all'
+                ? `State: ${INDIA_STATE_BY_ID[filters.state]?.name ?? filters.state}`
+                : 'State'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowMap((prev) => !prev)}
               aria-pressed={showMap}
               className={toolbarBtnClass(showMap)}
             >
               <MapIcon className="h-4 w-4" aria-hidden="true" />
-              {showMap ? 'Hide Map' : 'District Map'}
+              {showMap ? 'Hide Map' : 'State & District Map'}
             </button>
 
             <button
@@ -710,13 +732,158 @@ export function MarketplaceView({
           </div>
         )}
 
-        {/* Interactive Karnataka District Map */}
+        {/* State & Respective Districts Panel */}
+        {showStatePanel && (
+          <div
+            data-testid="state-district-panel"
+            className="mt-6 cc-card p-5 sm:p-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E9E2] pb-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#36865A]">
+                  India State &amp; District Explorer
+                </p>
+                <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl font-bold text-[#174D35]">
+                  Select a State to View Respective Districts
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={stateSearch}
+                  onChange={(e) => setStateSearch(e.target.value)}
+                  placeholder="Search state..."
+                  aria-label="Search Indian states"
+                  className="cc-input !min-h-[38px] !w-44 px-3 py-1.5 text-xs"
+                />
+                {filters.state && filters.state !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => onUpdateFilters({ state: 'all', district: 'all' })}
+                    className="text-xs font-semibold text-[#174D35] hover:text-[#36865A] underline underline-offset-4 whitespace-nowrap cursor-pointer"
+                  >
+                    All India
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowStatePanel(false)}
+                  aria-label="Close state selector"
+                  className="rounded-[10px] p-1.5 text-[#68766D] hover:bg-[#E9F3E9] hover:text-[#174D35] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* State Buttons */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => onUpdateFilters({ state: 'all', district: 'all' })}
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                  !filters.state || filters.state === 'all'
+                    ? 'bg-[#174D35] text-[#FFFFFF] border-[#174D35]'
+                    : 'bg-[#F8FAF6] text-[#174D35] border-[#E2E9E2] hover:border-[#174D35]'
+                }`}
+              >
+                All India
+              </button>
+              {INDIA_STATES.filter((s) =>
+                stateSearch.trim()
+                  ? s.name.toLowerCase().includes(stateSearch.trim().toLowerCase())
+                  : true
+              ).map((stateInfo) => {
+                const isActive = filters.state === stateInfo.id;
+                return (
+                  <button
+                    key={stateInfo.id}
+                    type="button"
+                    onClick={() =>
+                      onUpdateFilters({
+                        state: isActive ? 'all' : stateInfo.id,
+                        district: 'all',
+                      })
+                    }
+                    className={`rounded-full px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-[#174D35] text-[#FFFFFF] border-[#174D35]'
+                        : 'bg-[#FFFFFF] text-[#202B24] border-[#E2E9E2] hover:border-[#36865A] hover:bg-[#E9F3E9]/60'
+                    }`}
+                  >
+                    {stateInfo.name}
+                    {stateInfo.id === 'ka' ? ' (Live)' : ''}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Respective Districts of Selected State */}
+            {filters.state && filters.state !== 'all' && INDIA_STATE_BY_ID[filters.state] && (
+              <div className="mt-5 pt-4 border-t border-[#E2E9E2]">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 className="font-[family-name:var(--font-display)] text-base font-bold text-[#174D35]">
+                      Districts in {INDIA_STATE_BY_ID[filters.state].name} (
+                      {INDIA_STATE_BY_ID[filters.state].districts.length})
+                    </h3>
+                    <p className="text-xs text-[#68766D] mt-0.5">
+                      {INDIA_STATE_BY_ID[filters.state].residueProfile}
+                    </p>
+                  </div>
+                  {filters.district !== 'all' && (
+                    <button
+                      type="button"
+                      onClick={() => onUpdateFilters({ district: 'all' })}
+                      className="text-xs font-semibold text-[#36865A] hover:text-[#174D35] underline underline-offset-4 cursor-pointer"
+                    >
+                      All {INDIA_STATE_BY_ID[filters.state].name} Districts
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-2">
+                  {INDIA_STATE_BY_ID[filters.state].districts.map((dist) => {
+                    const isSelected = filters.district === dist;
+                    return (
+                      <button
+                        key={dist}
+                        type="button"
+                        onClick={() =>
+                          onUpdateFilters({
+                            state: filters.state,
+                            district: isSelected ? 'all' : dist,
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold border transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#D9A441] text-[#103B29] border-[#174D35]'
+                            : 'bg-[#F8FAF6] text-[#202B24] border-[#E2E9E2] hover:border-[#174D35] hover:bg-[#E9F3E9]'
+                        }`}
+                      >
+                        <MapPin className="h-3 w-3 text-[#36865A]" aria-hidden="true" />
+                        {dist}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Interactive State & District Map */}
         {showMap && (
           <div className="mt-6">
             <KarnatakaSupplyMap
               listings={listings}
               selectedDistrict={filters.district}
               onSelectDistrict={(district) => onUpdateFilters({ district })}
+              selectedState={filters.state ?? 'all'}
+              onSelectState={(stateId) =>
+                onUpdateFilters({ state: stateId, district: 'all' })
+              }
             />
           </div>
         )}
@@ -937,7 +1104,7 @@ export function MarketplaceView({
             {/* District */}
             <div className="lg:col-span-2">
               <label htmlFor="market-district" className="sr-only">
-                Filter by Karnataka district
+                Filter by district
               </label>
               <select
                 id="market-district"
@@ -945,8 +1112,12 @@ export function MarketplaceView({
                 onChange={(e) => onUpdateFilters({ district: e.target.value })}
                 className="cc-input px-3 py-2"
               >
-                <option value="all">All Districts</option>
-                {KARNATAKA_DISTRICTS.map((dist) => (
+                <option value="all">
+                  {filters.state && filters.state !== 'all' && INDIA_STATE_BY_ID[filters.state]
+                    ? `All ${INDIA_STATE_BY_ID[filters.state].name} Districts`
+                    : 'All Districts'}
+                </option>
+                {getDistrictsForState(filters.state).map((dist) => (
                   <option key={dist} value={dist}>
                     {dist}
                   </option>
@@ -1022,6 +1193,7 @@ export function MarketplaceView({
 
               {(filters.search ||
                 filters.categoryId !== 'all' ||
+                (filters.state && filters.state !== 'all') ||
                 filters.district !== 'all' ||
                 filters.minQuantityTons > 0 ||
                 filters.quantityBand !== 'all' ||
@@ -1033,6 +1205,7 @@ export function MarketplaceView({
                   onClick={() => {
                     setViewMode('all');
                     setPricingTermsFilter('all');
+                    setStateSearch('');
                     onResetFilters();
                   }}
                   className="font-semibold text-[#36865A] hover:text-[#174D35] underline underline-offset-4 cursor-pointer"

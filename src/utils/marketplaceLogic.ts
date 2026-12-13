@@ -1,3 +1,4 @@
+import { getDistrictsForState } from '../data/indiaStates';
 import {
   AvailabilityWindow,
   BuyerMatchResult,
@@ -91,12 +92,19 @@ export function filterAndSortListings(
   filters: MarketplaceFilters
 ): WasteListing[] {
   const query = filters.search.trim().toLowerCase();
+  const stateDistrictSet =
+    filters.state && filters.state !== 'all'
+      ? new Set(getDistrictsForState(filters.state))
+      : null;
 
   const filtered = listings.filter((item) => {
     if (item.status === 'completed') {
       return false;
     }
     if (filters.categoryId !== 'all' && item.categoryId !== filters.categoryId) {
+      return false;
+    }
+    if (stateDistrictSet && !stateDistrictSet.has(item.district)) {
       return false;
     }
     if (filters.district !== 'all' && item.district !== filters.district) {
@@ -176,12 +184,19 @@ export function filterCombinedGroups(
   filters: MarketplaceFilters
 ): CombinedWasteGroup[] {
   const query = filters.search.trim().toLowerCase();
+  const stateDistrictSet =
+    filters.state && filters.state !== 'all'
+      ? new Set(getDistrictsForState(filters.state))
+      : null;
 
   return groups.filter((group) => {
     if (group.status === 'completed' || group.members.length === 0) {
       return false;
     }
     if (filters.categoryId !== 'all' && group.categoryId !== filters.categoryId) {
+      return false;
+    }
+    if (stateDistrictSet && !stateDistrictSet.has(group.district)) {
       return false;
     }
     if (filters.district !== 'all' && group.district !== filters.district) {

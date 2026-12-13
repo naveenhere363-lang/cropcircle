@@ -225,6 +225,7 @@ export type SortOption = 'newest' | 'quantity_desc' | 'quantity_asc' | 'availabl
 export interface MarketplaceFilters {
   search: string;
   categoryId: WasteCategoryId | 'all';
+  state?: string;
   district: string;
   minQuantityTons: number;
   quantityBand: QuantityBandFilter;

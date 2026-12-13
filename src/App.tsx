@@ -48,6 +48,7 @@ const STORAGE_KEYS = {
 const DEFAULT_FILTERS: MarketplaceFilters = {
   search: '',
   categoryId: 'all',
+  state: 'all',
   district: 'all',
   minQuantityTons: 0,
   quantityBand: 'all',

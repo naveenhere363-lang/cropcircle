@@ -1,18 +1,30 @@
 import { WasteCategory, WasteListing } from '../types/marketplace';
-import heroFieldsImg from '../assets/images/hero_karnataka_fields_1797168444972.jpg';
-import problemResidueImg from '../assets/images/problem_agri_residue_1797168445257.jpg';
-import paddyStrawImg from '../assets/images/waste_paddy_straw_1797168448050.jpg';
-import sugarcaneBagasseImg from '../assets/images/waste_sugarcane_bagasse_1797168448812.jpg';
-import coconutHuskImg from '../assets/images/waste_coconut_husk_1797168449138.jpg';
-import arecanutGroundnutImg from '../assets/images/waste_arecanut_groundnut_1797168448692.jpg';
 
 export const ASSETS = {
-  heroFields: heroFieldsImg,
-  problemResidue: problemResidueImg,
-  paddyStraw: paddyStrawImg,
-  sugarcaneBagasse: sugarcaneBagasseImg,
-  coconutHusk: coconutHuskImg,
-  arecanutGroundnut: arecanutGroundnutImg,
+  heroFields: new URL(
+    '../assets/images/hero_karnataka_fields_1797168444972.jpg',
+    import.meta.url
+  ).href,
+  problemResidue: new URL(
+    '../assets/images/problem_agri_residue_1797168445257.jpg',
+    import.meta.url
+  ).href,
+  paddyStraw: new URL(
+    '../assets/images/waste_paddy_straw_1797168448050.jpg',
+    import.meta.url
+  ).href,
+  sugarcaneBagasse: new URL(
+    '../assets/images/waste_sugarcane_bagasse_1797168448812.jpg',
+    import.meta.url
+  ).href,
+  coconutHusk: new URL(
+    '../assets/images/waste_coconut_husk_1797168449138.jpg',
+    import.meta.url
+  ).href,
+  arecanutGroundnut: new URL(
+    '../assets/images/waste_arecanut_groundnut_1797168448692.jpg',
+    import.meta.url
+  ).href,
 } as const;
 
 export const KARNATAKA_DISTRICTS: string[] = [
@@ -50,27 +62,27 @@ export interface DistrictMapNode {
 }
 
 export const KARNATAKA_MAP_NODES: DistrictMapNode[] = [
-  { district: 'Kalaburagi', belt: 'North Dryland', x: 245, y: 78 },
-  { district: 'Vijayapura', belt: 'North Dryland', x: 162, y: 105 },
-  { district: 'Belagavi', belt: 'Cane & Grain Belt', x: 96, y: 122 },
-  { district: 'Bagalkot', belt: 'Sugarcane Belt', x: 168, y: 148 },
-  { district: 'Raichur', belt: 'Tungabhadra Paddy', x: 256, y: 158 },
-  { district: 'Dharwad', belt: 'Cotton & Wheat', x: 124, y: 186 },
-  { district: 'Gadag', belt: 'Oilseed Belt', x: 174, y: 194 },
-  { district: 'Koppal', belt: 'Irrigated Paddy', x: 218, y: 196 },
-  { district: 'Ballari', belt: 'Paddy & Husk', x: 252, y: 222 },
-  { district: 'Uttara Kannada', belt: 'Coastal & Malnad', x: 92, y: 226 },
-  { district: 'Haveri', belt: 'Maize & Cotton', x: 142, y: 238 },
-  { district: 'Davanagere', belt: 'Rice Mill & Maize', x: 178, y: 264 },
-  { district: 'Chitradurga', belt: 'Groundnut Belt', x: 222, y: 282 },
-  { district: 'Shivamogga', belt: 'Malnad Arecanut', x: 132, y: 294 },
-  { district: 'Udupi', belt: 'Coastal Coconut', x: 96, y: 334 },
-  { district: 'Chikkamagaluru', belt: 'Malnad Plantation', x: 146, y: 338 },
-  { district: 'Tumakuru', belt: 'Coconut & Oilseed', x: 228, y: 344 },
-  { district: 'Dakshina Kannada', belt: 'Coastal Coir', x: 112, y: 382 },
-  { district: 'Hassan', belt: 'Coconut & Millet', x: 176, y: 376 },
-  { district: 'Mandya', belt: 'Cauvery Sugarcane', x: 214, y: 406 },
-  { district: 'Mysuru', belt: 'Southern Mixed', x: 198, y: 444 },
+  { district: 'Kalaburagi', belt: 'North Dryland', x: 181.3, y: 468.3 },
+  { district: 'Vijayapura', belt: 'North Dryland', x: 158.1, y: 479.2 },
+  { district: 'Belagavi', belt: 'Cane & Grain Belt', x: 133.0, y: 500.5 },
+  { district: 'Bagalkot', belt: 'Sugarcane Belt', x: 157.9, y: 493.3 },
+  { district: 'Raichur', belt: 'Tungabhadra Paddy', x: 192.3, y: 492.9 },
+  { district: 'Dharwad', belt: 'Cotton & Wheat', x: 143.6, y: 509.0 },
+  { district: 'Gadag', belt: 'Oilseed Belt', x: 156.4, y: 509.7 },
+  { district: 'Koppal', belt: 'Irrigated Paddy', x: 167.2, y: 511.4 },
+  { district: 'Ballari', belt: 'Paddy & Husk', x: 183.1, y: 516.0 },
+  { district: 'Uttara Kannada', belt: 'Coastal & Malnad', x: 129.9, y: 523.4 },
+  { district: 'Haveri', belt: 'Maize & Cotton', x: 151.7, y: 523.6 },
+  { district: 'Davanagere', belt: 'Rice Mill & Maize', x: 162.4, y: 530.5 },
+  { district: 'Chitradurga', belt: 'Groundnut Belt', x: 172.4, y: 535.7 },
+  { district: 'Shivamogga', belt: 'Malnad Arecanut', x: 155.2, y: 542.3 },
+  { district: 'Udupi', belt: 'Coastal Coconut', x: 138.0, y: 555.1 },
+  { district: 'Chikkamagaluru', belt: 'Malnad Plantation', x: 159.3, y: 555.5 },
+  { district: 'Tumakuru', belt: 'Coconut & Oilseed', x: 186.9, y: 555.1 },
+  { district: 'Dakshina Kannada', belt: 'Coastal Coir', x: 144.4, y: 565.3 },
+  { district: 'Hassan', belt: 'Coconut & Millet', x: 166.2, y: 562.5 },
+  { district: 'Mandya', belt: 'Cauvery Sugarcane', x: 182.7, y: 572.9 },
+  { district: 'Mysuru', belt: 'Southern Mixed', x: 177.3, y: 577.7 },
 ];
 
 export const WASTE_CATEGORIES: WasteCategory[] = [
