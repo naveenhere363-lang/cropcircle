@@ -304,7 +304,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
             <p>
               CropCircle collects only the listing, enquiry, and account information that farmers
               and buyers choose to provide in order to discover agricultural waste and connect
-              directly across Karnataka.
+              directly across India.
             </p>
             <p>
               Listing details such as residue category, district, taluk/village, available
@@ -322,7 +322,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
           <>
             <p>
               CropCircle operates as an agricultural residue discovery and connection marketplace
-              linking farmers in Karnataka with industries, manufacturers, and biomass buyers.
+              linking farmers across India with industries, manufacturers, and biomass buyers.
             </p>
             <p>
               Farmers are responsible for accurately describing residue category, approximate

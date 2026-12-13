@@ -69,7 +69,7 @@ const SOLUTION_PILLARS = [
   {
     title: 'Direct Farmer-to-Industry Exchange',
     description:
-      'Farmers publish post-harvest lots directly from the field and negotiate transparent terms with Karnataka mills, pellet plants, and agro-processors.',
+      'Farmers publish post-harvest lots directly from the field and negotiate transparent terms with Indian mills, pellet plants, and agro-processors.',
     icon: Compass,
   },
   {
@@ -102,7 +102,7 @@ const FARMER_CAPABILITIES = [
 
 const BUYER_CAPABILITIES = [
   'Browse every agricultural residue category with zero restrictions.',
-  'Filter by residue type, Karnataka district, quantity band, and availability.',
+  'Filter by residue type, district, quantity band, and availability.',
   'Explore the interactive district supply map and compare lots side by side.',
   'Save favorite listings, publish sourcing demand, and create supply alerts.',
   'Message farmers or Combine & Sell pools directly inside CropCircle.',
@@ -120,7 +120,7 @@ const FOUR_STEP_PROCESS = [
     step: '02',
     title: 'Buyer Discovers',
     detail:
-      'Buyers browse available agricultural waste and search by category, Karnataka district, quantity, and availability.',
+      'Buyers browse available agricultural waste and search by category, district, quantity, and availability.',
     icon: Search,
   },
   {
@@ -169,7 +169,7 @@ const CIRCULAR_ECONOMY_STEPS = [
   {
     step: '01',
     title: 'Farm',
-    caption: 'Post-harvest fields across Karnataka districts.',
+    caption: 'Post-harvest fields across Indian farming districts.',
   },
   {
     step: '02',
@@ -210,7 +210,7 @@ const ADVANTAGES = [
     num: '03',
     title: 'Location & quantity filtering',
     detail:
-      'Pinpoint supply by Karnataka district, regional supply map, available tonnes, and ready-to-pickup dates.',
+      'Pinpoint supply by district, regional supply map, available tonnes, and ready-to-pickup dates.',
   },
   {
     num: '04',
@@ -292,7 +292,7 @@ export function HomepageSections({
       <section className="relative min-h-[680px] lg:min-h-[740px] flex items-center overflow-hidden bg-[#103B29]">
         <img
           src={ASSETS.heroFields}
-          alt="Harvested paddy fields in Karnataka at golden hour with an Indian farmer examining bundled agricultural straw"
+          alt="Harvested paddy fields in India at golden hour with an Indian farmer examining bundled agricultural straw"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
@@ -308,7 +308,7 @@ export function HomepageSections({
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-20 sm:px-6 lg:px-8 lg:pt-36 lg:pb-24">
           <div className="max-w-3xl hero-reveal">
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#D9A441] mb-4">
-              Karnataka Agricultural Residue Marketplace · Turning Agricultural Waste into Wealth
+              Indian Agricultural Residue Marketplace · Turning Agricultural Waste into Wealth
             </p>
 
             <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.45rem,4.9vw,4.3rem)] font-extrabold leading-[1.06] tracking-tight text-[#FFFFFF]">
@@ -322,7 +322,7 @@ export function HomepageSections({
             <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#E9F3E9]/95">
               Building healthier soil for future generations by transforming every harvest&apos;s
               crop residue into cleaner air, thriving farmland, and lasting prosperity for
-              Karnataka&apos;s farmers.
+              India&apos;s farmers.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -372,9 +372,9 @@ export function HomepageSections({
 
               <EditorialImage
                 src={ASSETS.problemResidue}
-                alt="Freshly harvested agricultural crop residue spread across farmland in Karnataka"
+                alt="Freshly harvested agricultural crop residue spread across farmland in India"
                 className="aspect-[4/3] lg:flex-1 rounded-[16px] border border-[#E2E9E2] shadow-md"
-                fallbackTitle="Untapped Karnataka Agricultural Residue"
+                fallbackTitle="Untapped Indian Agricultural Residue"
               />
             </div>
 
@@ -419,7 +419,7 @@ export function HomepageSections({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="The CropCircle Solution"
-            title="A Connected Agricultural Residue Ecosystem for Karnataka"
+            title="A Connected Agricultural Residue Ecosystem for India"
             description="CropCircle replaces fragmented residue disposal with a direct, transparent marketplace linking farms of every size with verified industrial demand."
             action={
               <Button variant="primary" onClick={() => onExploreMarketplace()}>
@@ -469,7 +469,7 @@ export function HomepageSections({
               <div>
                 <EditorialImage
                   src={ASSETS.coconutHusk}
-                  alt="Stacked sun-dried coconut husks at a Karnataka farm ready for direct buyer pickup"
+                  alt="Stacked sun-dried coconut husks at an Indian farm ready for direct buyer pickup"
                   className="aspect-[16/9] w-full"
                   fallbackTitle="For Farmers"
                 />
@@ -661,7 +661,7 @@ export function HomepageSections({
           <SectionHeader
             eyebrow="Simple 4-Step Process"
             title="How CropCircle Works"
-            description="Connecting Karnataka's farmers and agricultural waste buyers in four clear, direct steps."
+            description="Connecting India's farmers and agricultural waste buyers in four clear, direct steps."
           />
 
           <div className="mt-14 relative">
@@ -716,7 +716,7 @@ export function HomepageSections({
           <div className="mt-12 pt-8 border-t border-[#E2E9E2] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <p className="text-sm sm:text-base font-medium text-[#174D35] max-w-xl">
               Ready to get started? Register your farm to list agricultural waste or explore live
-              listings across Karnataka.
+              listings across India.
             </p>
             <div className="flex flex-wrap items-center gap-3.5 shrink-0">
               <Button variant="primary" onClick={() => onJoinAsRole('farmer')}>
@@ -1022,7 +1022,7 @@ export function HomepageSections({
                 </div>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-[#68766D]">
-                CropCircle improves local visibility so farmers across Karnataka can discover
+                CropCircle improves local visibility so farmers across India can discover
                 industrial buyers directly without opaque rate locks.
               </p>
               <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#202B24]">
@@ -1041,7 +1041,7 @@ export function HomepageSections({
                   },
                   {
                     title: 'District Visibility',
-                    body: 'Surface farm supply by Karnataka district, crop type, and readiness.',
+                    body: 'Surface farm supply by district, crop type, and readiness.',
                   },
                 ].map((item) => (
                   <li
@@ -1157,7 +1157,7 @@ export function HomepageSections({
                 </div>
                 <p className="text-xs text-[#CFE0D6] max-w-md">
                   Closing the loop between rural biomass supply and verified industrial recovery
-                  across Karnataka.
+                  across India.
                 </p>
               </div>
 
@@ -1226,7 +1226,7 @@ export function HomepageSections({
           </h2>
           <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#202B24]/85 max-w-2xl mx-auto">
             List your post-harvest crop residue without fixed-rate lock-ins, or browse verified
-            supply across Karnataka and request quotes directly.
+            supply across India and request quotes directly.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -1260,8 +1260,8 @@ export function HomepageSections({
 
               <dl className="mt-8 space-y-4 border-t border-[#E2E9E2] pt-6 text-sm">
                 <div>
-                  <dt className="font-semibold text-[#174D35]">Focus Region</dt>
-                  <dd className="mt-1 text-[#68766D]">Karnataka, India</dd>
+                  <dt className="font-semibold text-[#174D35]">Coverage</dt>
+                  <dd className="mt-1 text-[#68766D]">India (initial supply network in Karnataka)</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-[#174D35]">Privacy &amp; Direct Messaging</dt>

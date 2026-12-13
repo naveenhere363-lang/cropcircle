@@ -339,7 +339,7 @@ export function MarketplaceView({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#E2E9E2] pb-7">
           <div className="max-w-xl">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#36865A]">
-              Karnataka Residue Marketplace · Starting From 0.5 Tonnes
+              Indian Residue Marketplace · Starting From 0.5 Tonnes
             </p>
             <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-extrabold text-[#174D35] tracking-tight">
               Find Agricultural Residue Supply
