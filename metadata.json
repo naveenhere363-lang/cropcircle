@@ -1,0 +1,6 @@
+{
+  "name": "CropCircle",
+  "description": "Turning Agricultural Waste into Wealth. Connecting Karnataka's farmers directly with industries and buyers to transform agricultural residue into valuable resources.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
