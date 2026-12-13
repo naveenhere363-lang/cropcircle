@@ -1067,7 +1067,7 @@ export function MarketplaceView({
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3.5">
             {/* Real-time Search */}
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-3">
               <SearchBar
                 id="market-search"
                 value={filters.search}
@@ -1078,7 +1078,7 @@ export function MarketplaceView({
             </div>
 
             {/* Category */}
-            <div className="lg:col-span-3">
+            <div className="lg:col-span-2">
               <label htmlFor="market-category" className="sr-only">
                 Filter by residue type
               </label>
@@ -1096,6 +1096,31 @@ export function MarketplaceView({
                 {WASTE_CATEGORIES.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* State */}
+            <div className="lg:col-span-2">
+              <label htmlFor="market-state" className="sr-only">
+                Filter by state
+              </label>
+              <select
+                id="market-state"
+                value={filters.state ?? 'all'}
+                onChange={(e) =>
+                  onUpdateFilters({
+                    state: e.target.value,
+                    district: 'all',
+                  })
+                }
+                className="cc-input px-3 py-2"
+              >
+                <option value="all">All States</option>
+                {INDIA_STATES.map((stateInfo) => (
+                  <option key={stateInfo.id} value={stateInfo.id}>
+                    {stateInfo.name}
                   </option>
                 ))}
               </select>
