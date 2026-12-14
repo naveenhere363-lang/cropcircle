@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AdminRevenueView } from './components/AdminRevenueView';
 import { AuthModal, LegalModal } from './components/AuthAndLegalModals';
 import { BuyerDashboardView } from './components/BuyerDashboardView';
 import { Footer } from './components/Footer';
@@ -48,6 +49,7 @@ const STORAGE_KEYS = {
 const DEFAULT_FILTERS: MarketplaceFilters = {
   search: '',
   categoryId: 'all',
+  state: 'all',
   district: 'all',
   minQuantityTons: 0,
   quantityBand: 'all',
@@ -747,6 +749,14 @@ export default function App() {
             onConfirmDelivery={handleConfirmDelivery}
             onGoToMarketplace={() => handleNavigatePage('marketplace')}
             onGoToSell={() => handleNavigatePage('sell')}
+          />
+        )}
+
+        {activePage === 'admin-revenue' && (
+          <AdminRevenueView
+            currentUser={currentUser}
+            threads={threads}
+            onGoHome={() => handleNavigatePage('home', 'top')}
           />
         )}
       </main>

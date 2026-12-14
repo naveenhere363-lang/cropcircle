@@ -28,7 +28,7 @@ export function Footer({ onNavigatePage, onJoinAsRole, onOpenLegal }: FooterProp
               <CropCircleLogo inverted />
             </a>
             <p className="mt-4 text-sm leading-relaxed text-[#C4D9CC] max-w-sm">
-              Turning Agricultural Waste into Wealth. CropCircle directly connects Karnataka&apos;s
+              Turning Agricultural Waste into Wealth. CropCircle directly connects India&apos;s
               farmers with industries, manufacturers, and biomass buyers without unnecessary
               middlemen.
             </p>
@@ -247,7 +247,7 @@ export function Footer({ onNavigatePage, onJoinAsRole, onOpenLegal }: FooterProp
               Contact
             </h3>
             <div className="mt-4 space-y-2.5 text-sm text-[#C4D9CC]">
-              <p>Karnataka, India</p>
+              <p>India</p>
               <p>Direct enquiries accepted through the platform contact form.</p>
               <a
                 href="#contact"
@@ -265,7 +265,7 @@ export function Footer({ onNavigatePage, onJoinAsRole, onOpenLegal }: FooterProp
 
         {/* Bottom Legal Row */}
         <div className="mt-14 border-t border-[#FFFFFF]/12 pt-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#9BB7A7]">
-          <p>&copy; {new Date().getFullYear()} CropCircle. Karnataka Agricultural Waste Marketplace.</p>
+          <p>&copy; {new Date().getFullYear()} CropCircle. Indian Agricultural Waste Marketplace.</p>
           <div className="flex items-center gap-6">
             <button
               type="button"

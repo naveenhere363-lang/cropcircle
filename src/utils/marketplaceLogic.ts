@@ -1,3 +1,4 @@
+import { getDistrictsForState } from '../data/indiaStates';
 import {
   AvailabilityWindow,
   BuyerMatchResult,
@@ -91,12 +92,19 @@ export function filterAndSortListings(
   filters: MarketplaceFilters
 ): WasteListing[] {
   const query = filters.search.trim().toLowerCase();
+  const stateDistrictSet =
+    filters.state && filters.state !== 'all'
+      ? new Set(getDistrictsForState(filters.state))
+      : null;
 
   const filtered = listings.filter((item) => {
     if (item.status === 'completed') {
       return false;
     }
     if (filters.categoryId !== 'all' && item.categoryId !== filters.categoryId) {
+      return false;
+    }
+    if (stateDistrictSet && !stateDistrictSet.has(item.district)) {
       return false;
     }
     if (filters.district !== 'all' && item.district !== filters.district) {
@@ -176,12 +184,19 @@ export function filterCombinedGroups(
   filters: MarketplaceFilters
 ): CombinedWasteGroup[] {
   const query = filters.search.trim().toLowerCase();
+  const stateDistrictSet =
+    filters.state && filters.state !== 'all'
+      ? new Set(getDistrictsForState(filters.state))
+      : null;
 
   return groups.filter((group) => {
     if (group.status === 'completed' || group.members.length === 0) {
       return false;
     }
     if (filters.categoryId !== 'all' && group.categoryId !== filters.categoryId) {
+      return false;
+    }
+    if (stateDistrictSet && !stateDistrictSet.has(group.district)) {
       return false;
     }
     if (filters.district !== 'all' && group.district !== filters.district) {
@@ -434,21 +449,75 @@ export function validateQuoteInquiryInput(
 export interface AuthInput {
   mode: 'login' | 'register';
   fullName: string;
-  email: string;
-  password: string;
+  phone: string;
+  otp: string;
+  expectedOtp?: string;
+  otpSent?: boolean;
   district: string;
   organization: string;
 }
 
+export function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+export const ADMIN_PHONE = '9481966406';
+export const COMMISSION_RATE = 0.08;
+export const GST_ON_COMMISSION_RATE = 0.18;
+
+export function isAdminUser(user: UserAccount | null | undefined): boolean {
+  if (!user?.phone) return false;
+  return normalizeIndianPhone(user.phone) === ADMIN_PHONE;
+}
+
+export interface RevenueBreakdown {
+  saleRevenue: number;
+  grossProfitCommission: number;
+  gstOnCommission: number;
+  netProfit: number;
+}
+
+export function computeAdminRevenueBreakdown(
+  saleRevenue: number
+): RevenueBreakdown {
+  const safeSale = Number.isFinite(saleRevenue) && saleRevenue > 0 ? saleRevenue : 0;
+  const grossProfitCommission = Math.round(safeSale * COMMISSION_RATE * 100) / 100;
+  const gstOnCommission =
+    Math.round(grossProfitCommission * GST_ON_COMMISSION_RATE * 100) / 100;
+  const netProfit =
+    Math.round((grossProfitCommission - gstOnCommission) * 100) / 100;
+  return {
+    saleRevenue: Math.round(safeSale * 100) / 100,
+    grossProfitCommission,
+    gstOnCommission,
+    netProfit,
+  };
+}
+
 export function validateAuthInput(input: AuthInput): Record<string, string> {
   const errors: Record<string, string> = {};
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phoneDigits = normalizeIndianPhone(input.phone);
 
-  if (!emailPattern.test(input.email.trim())) {
-    errors.email = 'Enter a valid email address.';
+  if (!/^\d{10}$/.test(phoneDigits)) {
+    errors.phone = 'Enter a valid 10-digit mobile number.';
   }
-  if (input.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters.';
+
+  if (input.otpSent) {
+    const otpDigits = input.otp.trim();
+    if (!/^\d{6}$/.test(otpDigits)) {
+      errors.otp = 'Enter the 6-digit OTP.';
+    } else if (input.expectedOtp && otpDigits !== input.expectedOtp) {
+      errors.otp = 'Incorrect OTP. Please check and try again.';
+    }
+  } else {
+    errors.otp = 'Click Send OTP to verify your phone number.';
   }
 
   if (input.mode === 'register') {
@@ -456,7 +525,7 @@ export function validateAuthInput(input: AuthInput): Record<string, string> {
       errors.fullName = 'Enter your full name.';
     }
     if (!input.district.trim()) {
-      errors.district = 'Select your Karnataka district.';
+      errors.district = 'Select your state and district.';
     }
   }
 

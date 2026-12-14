@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Bell, LayoutDashboard, Menu, MessageSquare, X } from 'lucide-react';
 import { CropCircleLogo } from './BrandVisuals';
 import { PlatformNotification, UserAccount } from '../types/marketplace';
+import { isAdminUser } from '../utils/marketplaceLogic';
 
 export type ActivePage =
   | 'home'
@@ -9,7 +10,8 @@ export type ActivePage =
   | 'sell'
   | 'buyer-dashboard'
   | 'messages'
-  | 'impact';
+  | 'impact'
+  | 'admin-revenue';
 
 interface NavbarProps {
   activePage: ActivePage;
@@ -82,8 +84,12 @@ export function Navbar({
     ? 'border-[#FFFFFF]/25 bg-[#FFFFFF]/10 text-[#FFFFFF] hover:bg-[#FFFFFF]/20'
     : 'border-[#E2E9E2] bg-[#FFFFFF] text-[#174D35] hover:border-[#174D35] hover:bg-[#E9F3E9]/60';
 
-  const dashboardTarget: ActivePage =
-    currentUser?.role === 'buyer' ? 'buyer-dashboard' : 'sell';
+  const isAdmin = isAdminUser(currentUser);
+  const dashboardTarget: ActivePage = isAdmin
+    ? 'admin-revenue'
+    : currentUser?.role === 'buyer'
+      ? 'buyer-dashboard'
+      : 'sell';
 
   return (
     <header
@@ -419,9 +425,13 @@ export function Navbar({
 
             {currentUser ? (
               <div className="flex items-center justify-between rounded-[12px] bg-[#F8FAF6] border border-[#E2E9E2] px-4 py-3 text-sm text-[#68766D]">
-                <span>
+                <button
+                  type="button"
+                  onClick={() => handleLinkClick(dashboardTarget)}
+                  className="text-left font-medium text-[#68766D] hover:text-[#174D35] cursor-pointer"
+                >
                   Signed in as <strong className="text-[#202B24]">{currentUser.fullName}</strong>
-                </span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {

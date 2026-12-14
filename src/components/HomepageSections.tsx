@@ -16,7 +16,8 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
-import { ASSETS, KARNATAKA_DISTRICTS, WASTE_CATEGORIES } from '../data/categories';
+import { ASSETS, WASTE_CATEGORIES } from '../data/categories';
+import { INDIA_STATES, getDistrictsForState } from '../data/indiaStates';
 import {
   CategoryGroup,
   ContactSubmission,
@@ -45,50 +46,106 @@ interface HomepageSectionsProps {
   onSubmitContact: (submission: Omit<ContactSubmission, 'id' | 'createdAt'>) => void;
 }
 
-const PROBLEM_STATEMENTS = [
+type ProblemIconType = 'wheat' | 'factory' | 'farmer-support' | 'air-pollution';
+
+function ProblemCardIcon({ type }: { type: ProblemIconType }) {
+  switch (type) {
+    case 'wheat':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path d="M9 24L21 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M23 24L11 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <ellipse cx="18.5" cy="12" rx="1.6" ry="2.8" transform="rotate(35 18.5 12)" fill="currentColor" />
+          <ellipse cx="15.5" cy="15.5" rx="1.6" ry="2.8" transform="rotate(35 15.5 15.5)" fill="currentColor" />
+          <ellipse cx="12.5" cy="19" rx="1.6" ry="2.8" transform="rotate(35 12.5 19)" fill="currentColor" />
+          <ellipse cx="13.5" cy="12" rx="1.6" ry="2.8" transform="rotate(-35 13.5 12)" fill="currentColor" />
+          <ellipse cx="16.5" cy="15.5" rx="1.6" ry="2.8" transform="rotate(-35 16.5 15.5)" fill="currentColor" />
+          <ellipse cx="19.5" cy="19" rx="1.6" ry="2.8" transform="rotate(-35 19.5 19)" fill="currentColor" />
+        </svg>
+      );
+    case 'factory':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path d="M6 26V15L12 18V15L18 18V15L24 18V26H6Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M10 15V10H12.5V15" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M16 15V10H18.5V15" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M10.5 8C10.5 6.8 12 6.8 12.5 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M16.5 8C16.5 6.8 18 6.8 18.5 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <rect x="13" y="21" width="4" height="5" fill="currentColor" />
+        </svg>
+      );
+    case 'farmer-support':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <circle cx="16" cy="7.5" r="2.8" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M16 6.2V7.6L16.9 8.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          <circle cx="16" cy="15.5" r="2.7" fill="currentColor" />
+          <path d="M11.2 24.5C11.2 21.6 13.3 19.8 16 19.8C18.7 19.8 20.8 21.6 20.8 24.5H11.2Z" fill="currentColor" />
+          <rect x="6.5" y="13.5" width="4" height="5" rx="0.8" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M21.5 14.2H25.5V17.4H23.2L21.8 18.6V17.4H21.5V14.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'air-pollution':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path
+            d="M10.5 17.5H21.5C23.4 17.5 25 16 25 14.1C25 12.4 23.7 11 22 10.8C21.3 8.6 19.3 7 16.9 7C14.2 7 12 9 11.7 11.6C9.6 11.8 8 13.4 8 15.4C8 16.6 9.1 17.5 10.5 17.5Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path d="M11 25C11 22.8 12.6 22 12.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M16 25C16 22.8 17.6 22 17.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M21 25C21 22.8 22.6 22 22.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+const PROBLEM_STATEMENTS: { iconType: ProblemIconType; statement: string }[] = [
   {
-    index: '01',
+    iconType: 'wheat',
     statement: 'Crop residue is burned instead of utilized.',
   },
   {
-    index: '02',
+    iconType: 'factory',
     statement: 'Bioenergy plants struggle to secure reliable feedstock.',
   },
   {
-    index: '03',
+    iconType: 'farmer-support',
     statement:
       'Farmers lack access to integrated support systems that improve farm productivity and long-term profitability.',
   },
   {
-    index: '04',
+    iconType: 'air-pollution',
     statement: 'Air pollution and soil degradation continue to rise.',
   },
 ];
 
 const SOLUTION_PILLARS = [
   {
-    title: 'Direct Farmer-to-Industry Exchange',
+    title: 'Sell Directly to Buyers',
     description:
-      'Farmers publish post-harvest lots directly from the field and negotiate transparent terms with Karnataka mills, pellet plants, and agro-processors.',
-    icon: Compass,
+      'Farmers can list their agricultural waste and connect directly with interested buyers.',
+    icon: Handshake,
   },
   {
-    title: 'Every Crop Residue Supported',
+    title: 'Sell Different Types of Waste',
     description:
-      'Zero category restrictions—list paddy straw, wheat straw, corn stover, sugarcane bagasse, cotton stalks, mustard stalks, coconut husks, or custom farm residues.',
+      'List paddy straw, sugarcane waste, coconut husks, arecanut husks and many other agricultural residues.',
     icon: Sprout,
   },
   {
-    title: 'Smallholder Combine & Sell Pooling',
+    title: 'Small Farmers Can Sell Together',
     description:
-      'Farms starting from 0.5 tonnes can sell individually or opt into nearby district pools while keeping each farmer’s individual quantity and ownership intact.',
+      'Farmers with small quantities can combine their selling opportunities to reach more buyers while keeping their individual quantities separate.',
     icon: Users,
   },
   {
-    title: 'Verified Circular Impact Tracking',
+    title: 'See Our Environmental Impact',
     description:
-      'Every confirmed delivery feeds live environmental recovery metrics so communities and industries see measurable progress without inflated claims.',
-    icon: ShieldCheck,
+      'Track how much agricultural waste is collected and reused through CropCircle.',
+    icon: BarChart3,
   },
 ];
 
@@ -102,7 +159,7 @@ const FARMER_CAPABILITIES = [
 
 const BUYER_CAPABILITIES = [
   'Browse every agricultural residue category with zero restrictions.',
-  'Filter by residue type, Karnataka district, quantity band, and availability.',
+  'Filter by residue type, district, quantity band, and availability.',
   'Explore the interactive district supply map and compare lots side by side.',
   'Save favorite listings, publish sourcing demand, and create supply alerts.',
   'Message farmers or Combine & Sell pools directly inside CropCircle.',
@@ -120,7 +177,7 @@ const FOUR_STEP_PROCESS = [
     step: '02',
     title: 'Buyer Discovers',
     detail:
-      'Buyers browse available agricultural waste and search by category, Karnataka district, quantity, and availability.',
+      'Buyers browse available agricultural waste and search by category, district, quantity, and availability.',
     icon: Search,
   },
   {
@@ -169,7 +226,7 @@ const CIRCULAR_ECONOMY_STEPS = [
   {
     step: '01',
     title: 'Farm',
-    caption: 'Post-harvest fields across Karnataka districts.',
+    caption: 'Post-harvest fields across Indian farming districts.',
   },
   {
     step: '02',
@@ -210,7 +267,7 @@ const ADVANTAGES = [
     num: '03',
     title: 'Location & quantity filtering',
     detail:
-      'Pinpoint supply by Karnataka district, regional supply map, available tonnes, and ready-to-pickup dates.',
+      'Pinpoint supply by district, regional supply map, available tonnes, and ready-to-pickup dates.',
   },
   {
     num: '04',
@@ -250,11 +307,12 @@ export function HomepageSections({
   const [selectedGroup, setSelectedGroup] = useState<CategoryGroup>('all');
   const [selectedImpactResidue, setSelectedImpactResidue] =
     useState<WasteCategoryId>('paddy-straw');
+  const [contactState, setContactState] = useState<string>('');
   const [contactForm, setContactForm] = useState({
     name: '',
     role: 'farmer' as 'farmer' | 'buyer' | 'other',
     contact: '',
-    district: 'Mandya',
+    district: '',
     message: '',
   });
   const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
@@ -272,16 +330,20 @@ export function HomepageSections({
       contact: contactForm.contact,
       message: contactForm.message,
     });
+    if (!contactState) {
+      errs.state = 'Please select your state.';
+    }
     setContactErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     onSubmitContact(contactForm);
     setContactSent(true);
+    setContactState('');
     setContactForm({
       name: '',
       role: 'farmer',
       contact: '',
-      district: 'Mandya',
+      district: '',
       message: '',
     });
   };
@@ -289,26 +351,26 @@ export function HomepageSections({
   return (
     <div id="top">
       {/* 1. HERO SECTION */}
-      <section className="relative min-h-[680px] lg:min-h-[740px] flex items-center overflow-hidden bg-[#103B29]">
+      <section className="relative min-h-[680px] lg:min-h-[740px] flex items-center overflow-hidden bg-[#1B1F1D]">
         <img
           src={ASSETS.heroFields}
-          alt="Harvested paddy fields in Karnataka at golden hour with an Indian farmer examining bundled agricultural straw"
+          alt="Harvested paddy fields in India at golden hour with an Indian farmer examining bundled agricultural straw"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-[#103B29]/92 via-[#103B29]/75 to-[#103B29]/40"
+          className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent"
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-t from-[#103B29]/85 via-transparent to-[#103B29]/35"
+          className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15"
           aria-hidden="true"
         />
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pt-28 pb-20 sm:px-6 lg:px-8 lg:pt-36 lg:pb-24">
           <div className="max-w-3xl hero-reveal">
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#D9A441] mb-4">
-              Karnataka Agricultural Residue Marketplace · Turning Agricultural Waste into Wealth
+              Indian Agricultural Residue Marketplace · Turning Agricultural Waste into Wealth
             </p>
 
             <h1 className="font-[family-name:var(--font-display)] text-[clamp(2.45rem,4.9vw,4.3rem)] font-extrabold leading-[1.06] tracking-tight text-[#FFFFFF]">
@@ -322,7 +384,7 @@ export function HomepageSections({
             <p className="mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-[#E9F3E9]/95">
               Building healthier soil for future generations by transforming every harvest&apos;s
               crop residue into cleaner air, thriving farmland, and lasting prosperity for
-              Karnataka&apos;s farmers.
+              India&apos;s farmers.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-4">
@@ -371,10 +433,10 @@ export function HomepageSections({
               </div>
 
               <EditorialImage
-                src={ASSETS.problemResidue}
-                alt="Freshly harvested agricultural crop residue spread across farmland in Karnataka"
+                src={ASSETS.problemBurning}
+                alt="Agricultural crop residue burning in open farmland after harvest"
                 className="aspect-[4/3] lg:flex-1 rounded-[16px] border border-[#E2E9E2] shadow-md"
-                fallbackTitle="Untapped Karnataka Agricultural Residue"
+                fallbackTitle="Crop Residue Burning"
               />
             </div>
 
@@ -382,13 +444,13 @@ export function HomepageSections({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {PROBLEM_STATEMENTS.map((point) => (
                   <article
-                    key={point.index}
-                    className="cc-card p-6 flex flex-col justify-start"
+                    key={point.iconType}
+                    className="cc-card p-6 sm:p-7 flex flex-col items-center justify-center text-center"
                   >
-                    <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#D9A441] tabular-nums">
-                      {point.index}
-                    </span>
-                    <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[#202B24] leading-snug">
+                    <div className="h-14 w-14 rounded-full border border-[#D49A3A] bg-[#FDF5E8] text-[#C97C14] flex items-center justify-center shrink-0">
+                      <ProblemCardIcon type={point.iconType} />
+                    </div>
+                    <h3 className="mt-4 font-[family-name:var(--font-display)] text-base sm:text-lg font-semibold text-[#202B24] leading-snug">
                       {point.statement}
                     </h3>
                   </article>
@@ -419,7 +481,7 @@ export function HomepageSections({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow="The CropCircle Solution"
-            title="A Connected Agricultural Residue Ecosystem for Karnataka"
+            title="A Connected Agricultural Residue Ecosystem for India"
             description="CropCircle replaces fragmented residue disposal with a direct, transparent marketplace linking farms of every size with verified industrial demand."
             action={
               <Button variant="primary" onClick={() => onExploreMarketplace()}>
@@ -469,7 +531,7 @@ export function HomepageSections({
               <div>
                 <EditorialImage
                   src={ASSETS.coconutHusk}
-                  alt="Stacked sun-dried coconut husks at a Karnataka farm ready for direct buyer pickup"
+                  alt="Stacked sun-dried coconut husks at an Indian farm ready for direct buyer pickup"
                   className="aspect-[16/9] w-full"
                   fallbackTitle="For Farmers"
                 />
@@ -661,7 +723,7 @@ export function HomepageSections({
           <SectionHeader
             eyebrow="Simple 4-Step Process"
             title="How CropCircle Works"
-            description="Connecting Karnataka's farmers and agricultural waste buyers in four clear, direct steps."
+            description="Connecting India's farmers and agricultural waste buyers in four clear, direct steps."
           />
 
           <div className="mt-14 relative">
@@ -716,7 +778,7 @@ export function HomepageSections({
           <div className="mt-12 pt-8 border-t border-[#E2E9E2] flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <p className="text-sm sm:text-base font-medium text-[#174D35] max-w-xl">
               Ready to get started? Register your farm to list agricultural waste or explore live
-              listings across Karnataka.
+              listings across India.
             </p>
             <div className="flex flex-wrap items-center gap-3.5 shrink-0">
               <Button variant="primary" onClick={() => onJoinAsRole('farmer')}>
@@ -1022,7 +1084,7 @@ export function HomepageSections({
                 </div>
               </div>
               <p className="mt-4 text-sm leading-relaxed text-[#68766D]">
-                CropCircle improves local visibility so farmers across Karnataka can discover
+                CropCircle improves local visibility so farmers across India can discover
                 industrial buyers directly without opaque rate locks.
               </p>
               <ul className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#202B24]">
@@ -1041,7 +1103,7 @@ export function HomepageSections({
                   },
                   {
                     title: 'District Visibility',
-                    body: 'Surface farm supply by Karnataka district, crop type, and readiness.',
+                    body: 'Surface farm supply by district, crop type, and readiness.',
                   },
                 ].map((item) => (
                   <li
@@ -1157,7 +1219,7 @@ export function HomepageSections({
                 </div>
                 <p className="text-xs text-[#CFE0D6] max-w-md">
                   Closing the loop between rural biomass supply and verified industrial recovery
-                  across Karnataka.
+                  across India.
                 </p>
               </div>
 
@@ -1226,7 +1288,7 @@ export function HomepageSections({
           </h2>
           <p className="mt-5 text-base sm:text-lg leading-relaxed text-[#202B24]/85 max-w-2xl mx-auto">
             List your post-harvest crop residue without fixed-rate lock-ins, or browse verified
-            supply across Karnataka and request quotes directly.
+            supply across India and request quotes directly.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
@@ -1260,8 +1322,8 @@ export function HomepageSections({
 
               <dl className="mt-8 space-y-4 border-t border-[#E2E9E2] pt-6 text-sm">
                 <div>
-                  <dt className="font-semibold text-[#174D35]">Focus Region</dt>
-                  <dd className="mt-1 text-[#68766D]">Karnataka, India</dd>
+                  <dt className="font-semibold text-[#174D35]">Coverage</dt>
+                  <dd className="mt-1 text-[#68766D]">India (initial supply network in Karnataka)</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-[#174D35]">Privacy &amp; Direct Messaging</dt>
@@ -1338,51 +1400,86 @@ export function HomepageSections({
                     </div>
                   </div>
 
+                  <div>
+                    <label
+                      htmlFor="contact-info"
+                      className="block text-sm font-medium text-[#202B24] mb-1.5"
+                    >
+                      Email or Preferred Reply Contact
+                    </label>
+                    <input
+                      id="contact-info"
+                      type="text"
+                      value={contactForm.contact}
+                      onChange={(e) =>
+                        setContactForm({ ...contactForm, contact: e.target.value })
+                      }
+                      placeholder="How should we reply?"
+                      className="cc-input px-3.5 py-2.5"
+                    />
+                    {contactErrors.contact && (
+                      <p className="mt-1 text-xs text-red-700">{contactErrors.contact}</p>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
-                        htmlFor="contact-info"
+                        htmlFor="contact-state"
                         className="block text-sm font-medium text-[#202B24] mb-1.5"
                       >
-                        Email or Preferred Reply Contact
-                      </label>
-                      <input
-                        id="contact-info"
-                        type="text"
-                        value={contactForm.contact}
-                        onChange={(e) =>
-                          setContactForm({ ...contactForm, contact: e.target.value })
-                        }
-                        placeholder="How should we reply?"
-                        className="cc-input px-3.5 py-2.5"
-                      />
-                      {contactErrors.contact && (
-                        <p className="mt-1 text-xs text-red-700">{contactErrors.contact}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-district"
-                        className="block text-sm font-medium text-[#202B24] mb-1.5"
-                      >
-                        District (Karnataka)
+                        State
                       </label>
                       <select
-                        id="contact-district"
-                        value={contactForm.district}
-                        onChange={(e) =>
-                          setContactForm({ ...contactForm, district: e.target.value })
-                        }
+                        id="contact-state"
+                        value={contactState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setContactState(nextState);
+                          const districts = nextState ? getDistrictsForState(nextState) : [];
+                          setContactForm({
+                            ...contactForm,
+                            district: districts[0] ?? '',
+                          });
+                        }}
                         className="cc-input px-3.5 py-2.5"
                       >
-                        {KARNATAKA_DISTRICTS.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
+                        <option value="">Select State</option>
+                        {INDIA_STATES.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
                           </option>
                         ))}
                       </select>
+                      {contactErrors.state && (
+                        <p className="mt-1 text-xs text-red-700">{contactErrors.state}</p>
+                      )}
                     </div>
+
+                    {contactState && (
+                      <div>
+                        <label
+                          htmlFor="contact-district"
+                          className="block text-sm font-medium text-[#202B24] mb-1.5"
+                        >
+                          District
+                        </label>
+                        <select
+                          id="contact-district"
+                          value={contactForm.district}
+                          onChange={(e) =>
+                            setContactForm({ ...contactForm, district: e.target.value })
+                          }
+                          className="cc-input px-3.5 py-2.5"
+                        >
+                          {getDistrictsForState(contactState).map((d) => (
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   <div>
