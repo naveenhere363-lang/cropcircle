@@ -579,3 +579,9 @@ export function getDistrictsForState(stateId?: string): string[] {
   }
   return INDIA_STATE_BY_ID[stateId]?.districts ?? [];
 }
+
+export function getStateIdForDistrict(district?: string): string {
+  if (!district || district === 'all') return '';
+  const match = INDIA_STATES.find((s) => s.districts.includes(district));
+  return match?.id ?? '';
+}

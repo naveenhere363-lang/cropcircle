@@ -16,7 +16,8 @@ import {
   Truck,
   Users,
 } from 'lucide-react';
-import { ASSETS, KARNATAKA_DISTRICTS, WASTE_CATEGORIES } from '../data/categories';
+import { ASSETS, WASTE_CATEGORIES } from '../data/categories';
+import { INDIA_STATES, getDistrictsForState } from '../data/indiaStates';
 import {
   CategoryGroup,
   ContactSubmission,
@@ -123,28 +124,28 @@ const PROBLEM_STATEMENTS: { iconType: ProblemIconType; statement: string }[] = [
 
 const SOLUTION_PILLARS = [
   {
-    title: 'Direct Farmer-to-Industry Exchange',
+    title: 'Sell Directly to Buyers',
     description:
-      'Farmers publish post-harvest lots directly from the field and negotiate transparent terms with Indian mills, pellet plants, and agro-processors.',
-    icon: Compass,
+      'Farmers can list their agricultural waste and connect directly with interested buyers.',
+    icon: Handshake,
   },
   {
-    title: 'Every Crop Residue Supported',
+    title: 'Sell Different Types of Waste',
     description:
-      'Zero category restrictions—list paddy straw, wheat straw, corn stover, sugarcane bagasse, cotton stalks, mustard stalks, coconut husks, or custom farm residues.',
+      'List paddy straw, sugarcane waste, coconut husks, arecanut husks and many other agricultural residues.',
     icon: Sprout,
   },
   {
-    title: 'Smallholder Combine & Sell Pooling',
+    title: 'Small Farmers Can Sell Together',
     description:
-      'Farms starting from 0.5 tonnes can sell individually or opt into nearby district pools while keeping each farmer’s individual quantity and ownership intact.',
+      'Farmers with small quantities can combine their selling opportunities to reach more buyers while keeping their individual quantities separate.',
     icon: Users,
   },
   {
-    title: 'Verified Circular Impact Tracking',
+    title: 'See Our Environmental Impact',
     description:
-      'Every confirmed delivery feeds live environmental recovery metrics so communities and industries see measurable progress without inflated claims.',
-    icon: ShieldCheck,
+      'Track how much agricultural waste is collected and reused through CropCircle.',
+    icon: BarChart3,
   },
 ];
 
@@ -306,11 +307,12 @@ export function HomepageSections({
   const [selectedGroup, setSelectedGroup] = useState<CategoryGroup>('all');
   const [selectedImpactResidue, setSelectedImpactResidue] =
     useState<WasteCategoryId>('paddy-straw');
+  const [contactState, setContactState] = useState<string>('');
   const [contactForm, setContactForm] = useState({
     name: '',
     role: 'farmer' as 'farmer' | 'buyer' | 'other',
     contact: '',
-    district: 'Mandya',
+    district: '',
     message: '',
   });
   const [contactErrors, setContactErrors] = useState<Record<string, string>>({});
@@ -328,16 +330,20 @@ export function HomepageSections({
       contact: contactForm.contact,
       message: contactForm.message,
     });
+    if (!contactState) {
+      errs.state = 'Please select your state.';
+    }
     setContactErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
     onSubmitContact(contactForm);
     setContactSent(true);
+    setContactState('');
     setContactForm({
       name: '',
       role: 'farmer',
       contact: '',
-      district: 'Mandya',
+      district: '',
       message: '',
     });
   };
@@ -1394,51 +1400,86 @@ export function HomepageSections({
                     </div>
                   </div>
 
+                  <div>
+                    <label
+                      htmlFor="contact-info"
+                      className="block text-sm font-medium text-[#202B24] mb-1.5"
+                    >
+                      Email or Preferred Reply Contact
+                    </label>
+                    <input
+                      id="contact-info"
+                      type="text"
+                      value={contactForm.contact}
+                      onChange={(e) =>
+                        setContactForm({ ...contactForm, contact: e.target.value })
+                      }
+                      placeholder="How should we reply?"
+                      className="cc-input px-3.5 py-2.5"
+                    />
+                    {contactErrors.contact && (
+                      <p className="mt-1 text-xs text-red-700">{contactErrors.contact}</p>
+                    )}
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
-                        htmlFor="contact-info"
+                        htmlFor="contact-state"
                         className="block text-sm font-medium text-[#202B24] mb-1.5"
                       >
-                        Email or Preferred Reply Contact
-                      </label>
-                      <input
-                        id="contact-info"
-                        type="text"
-                        value={contactForm.contact}
-                        onChange={(e) =>
-                          setContactForm({ ...contactForm, contact: e.target.value })
-                        }
-                        placeholder="How should we reply?"
-                        className="cc-input px-3.5 py-2.5"
-                      />
-                      {contactErrors.contact && (
-                        <p className="mt-1 text-xs text-red-700">{contactErrors.contact}</p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="contact-district"
-                        className="block text-sm font-medium text-[#202B24] mb-1.5"
-                      >
-                        District (Karnataka)
+                        State
                       </label>
                       <select
-                        id="contact-district"
-                        value={contactForm.district}
-                        onChange={(e) =>
-                          setContactForm({ ...contactForm, district: e.target.value })
-                        }
+                        id="contact-state"
+                        value={contactState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setContactState(nextState);
+                          const districts = nextState ? getDistrictsForState(nextState) : [];
+                          setContactForm({
+                            ...contactForm,
+                            district: districts[0] ?? '',
+                          });
+                        }}
                         className="cc-input px-3.5 py-2.5"
                       >
-                        {KARNATAKA_DISTRICTS.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
+                        <option value="">Select State</option>
+                        {INDIA_STATES.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
                           </option>
                         ))}
                       </select>
+                      {contactErrors.state && (
+                        <p className="mt-1 text-xs text-red-700">{contactErrors.state}</p>
+                      )}
                     </div>
+
+                    {contactState && (
+                      <div>
+                        <label
+                          htmlFor="contact-district"
+                          className="block text-sm font-medium text-[#202B24] mb-1.5"
+                        >
+                          District
+                        </label>
+                        <select
+                          id="contact-district"
+                          value={contactForm.district}
+                          onChange={(e) =>
+                            setContactForm({ ...contactForm, district: e.target.value })
+                          }
+                          className="cc-input px-3.5 py-2.5"
+                        >
+                          {getDistrictsForState(contactState).map((d) => (
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   <div>

@@ -19,10 +19,14 @@ import {
   X,
 } from 'lucide-react';
 import {
-  KARNATAKA_DISTRICTS,
   KARNATAKA_DISTRICT_BELT,
   WASTE_CATEGORIES,
 } from '../data/categories';
+import {
+  INDIA_STATES,
+  getDistrictsForState,
+  getStateIdForDistrict,
+} from '../data/indiaStates';
 import {
   AvailabilityWindow,
   BuyerRequirement,
@@ -170,7 +174,10 @@ export function SellWasteView({
   const [customResidueName, setCustomResidueName] = useState('');
   const [title, setTitle] = useState('');
   const [farmerName, setFarmerName] = useState(currentUser?.fullName || '');
-  const [district, setDistrict] = useState(currentUser?.district || 'Mandya');
+  const [selectedState, setSelectedState] = useState(() =>
+    getStateIdForDistrict(currentUser?.district)
+  );
+  const [district, setDistrict] = useState(currentUser?.district || '');
   const [talukOrVillage, setTalukOrVillage] = useState('');
   const [quantityValue, setQuantityValue] = useState('2');
   const [quantityUnit, setQuantityUnit] = useState<QuantityInputUnit>('tonnes');
@@ -194,14 +201,18 @@ export function SellWasteView({
 
   // Profile Settings State
   const [profileName, setProfileName] = useState(currentUser?.fullName || '');
+  const [profileState, setProfileState] = useState(() =>
+    getStateIdForDistrict(currentUser?.district)
+  );
   const [profileDistrict, setProfileDistrict] = useState(
-    currentUser?.district || 'Mandya'
+    currentUser?.district || ''
   );
   const [profileSavedMsg, setProfileSavedMsg] = useState('');
 
   useEffect(() => {
     if (currentUser) {
       setProfileName(currentUser.fullName);
+      setProfileState(getStateIdForDistrict(currentUser.district));
       setProfileDistrict(currentUser.district);
       if (!farmerName) setFarmerName(currentUser.fullName);
     }
@@ -810,44 +821,76 @@ export function SellWasteView({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
-                        htmlFor="sell-district"
+                        htmlFor="sell-state"
                         className="block text-sm font-medium text-[#202B24] mb-1.5"
                       >
-                        Karnataka District
+                        State
                       </label>
                       <select
-                        id="sell-district"
-                        value={district}
-                        onChange={(e) => setDistrict(e.target.value)}
+                        id="sell-state"
+                        value={selectedState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setSelectedState(nextState);
+                          const districts = nextState ? getDistrictsForState(nextState) : [];
+                          setDistrict(districts[0] ?? '');
+                        }}
                         className="cc-input px-3 py-2.5"
                       >
-                        {KARNATAKA_DISTRICTS.map((dist) => (
-                          <option key={dist} value={dist}>
-                            {dist}
+                        <option value="">Select State</option>
+                        {INDIA_STATES.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
                           </option>
                         ))}
                       </select>
                     </div>
 
-                    <div>
-                      <label
-                        htmlFor="sell-taluk"
-                        className="block text-sm font-medium text-[#202B24] mb-1.5"
-                      >
-                        Taluk or Village
-                      </label>
-                      <input
-                        id="sell-taluk"
-                        type="text"
-                        value={talukOrVillage}
-                        onChange={(e) => setTalukOrVillage(e.target.value)}
-                        placeholder="e.g., Pandavapura, Maddur"
-                        className="cc-input px-3.5 py-2.5"
-                      />
-                      {errors.talukOrVillage && (
-                        <p className="mt-1 text-xs text-red-700">{errors.talukOrVillage}</p>
-                      )}
-                    </div>
+                    {selectedState && (
+                      <div>
+                        <label
+                          htmlFor="sell-district"
+                          className="block text-sm font-medium text-[#202B24] mb-1.5"
+                        >
+                          District
+                        </label>
+                        <select
+                          id="sell-district"
+                          value={district}
+                          onChange={(e) => setDistrict(e.target.value)}
+                          className="cc-input px-3 py-2.5"
+                        >
+                          {getDistrictsForState(selectedState).map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.district && (
+                          <p className="mt-1 text-xs text-red-700">{errors.district}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="sell-taluk"
+                      className="block text-sm font-medium text-[#202B24] mb-1.5"
+                    >
+                      Taluk or Village
+                    </label>
+                    <input
+                      id="sell-taluk"
+                      type="text"
+                      value={talukOrVillage}
+                      onChange={(e) => setTalukOrVillage(e.target.value)}
+                      placeholder="e.g., Pandavapura, Maddur"
+                      className="cc-input px-3.5 py-2.5"
+                    />
+                    {errors.talukOrVillage && (
+                      <p className="mt-1 text-xs text-red-700">{errors.talukOrVillage}</p>
+                    )}
                   </div>
 
                   {/* Transparent Transportation */}
@@ -1722,24 +1765,53 @@ export function SellWasteView({
 
                     <div>
                       <label
-                        htmlFor="profile-district"
+                        htmlFor="profile-state"
                         className="block text-sm font-medium text-[#202B24] mb-1.5"
                       >
-                        Default Karnataka District
+                        Default State
                       </label>
                       <select
-                        id="profile-district"
-                        value={profileDistrict}
-                        onChange={(e) => setProfileDistrict(e.target.value)}
+                        id="profile-state"
+                        value={profileState}
+                        onChange={(e) => {
+                          const nextState = e.target.value;
+                          setProfileState(nextState);
+                          const districts = nextState ? getDistrictsForState(nextState) : [];
+                          setProfileDistrict(districts[0] ?? '');
+                        }}
                         className="cc-input px-3 py-2.5"
                       >
-                        {KARNATAKA_DISTRICTS.map((dist) => (
-                          <option key={dist} value={dist}>
-                            {dist}
+                        <option value="">Select State</option>
+                        {INDIA_STATES.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name}
                           </option>
                         ))}
                       </select>
                     </div>
+
+                    {profileState && (
+                      <div>
+                        <label
+                          htmlFor="profile-district"
+                          className="block text-sm font-medium text-[#202B24] mb-1.5"
+                        >
+                          Default District
+                        </label>
+                        <select
+                          id="profile-district"
+                          value={profileDistrict}
+                          onChange={(e) => setProfileDistrict(e.target.value)}
+                          className="cc-input px-3 py-2.5"
+                        >
+                          {getDistrictsForState(profileState).map((dist) => (
+                            <option key={dist} value={dist}>
+                              {dist}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
 
                     <div>
                       <p className="text-xs text-[#68766D]">

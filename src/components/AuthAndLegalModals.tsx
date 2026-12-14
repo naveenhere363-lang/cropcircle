@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { KARNATAKA_DISTRICTS } from '../data/categories';
+import {
+  INDIA_STATES,
+  getDistrictsForState,
+} from '../data/indiaStates';
 import { UserAccount, UserRole } from '../types/marketplace';
 import { validateAuthInput } from '../utils/marketplaceLogic';
 import { Button, ModalDialog } from './ui/DesignSystem';
@@ -26,7 +29,8 @@ export function AuthModal({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [district, setDistrict] = useState('Mandya');
+  const [selectedState, setSelectedState] = useState('');
+  const [district, setDistrict] = useState('');
   const [organization, setOrganization] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -209,27 +213,56 @@ export function AuthModal({
 
             <div>
               <label
-                htmlFor="auth-district"
+                htmlFor="auth-state"
                 className="block text-sm font-medium text-[#202B24] mb-1.5"
               >
-                Karnataka District
+                State
               </label>
               <select
-                id="auth-district"
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
+                id="auth-state"
+                value={selectedState}
+                onChange={(e) => {
+                  const nextState = e.target.value;
+                  setSelectedState(nextState);
+                  const districts = nextState ? getDistrictsForState(nextState) : [];
+                  setDistrict(districts[0] ?? '');
+                }}
                 className="cc-input px-3.5 py-2.5"
               >
-                {KARNATAKA_DISTRICTS.map((dist) => (
-                  <option key={dist} value={dist}>
-                    {dist}
+                <option value="">Select State</option>
+                {INDIA_STATES.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
                   </option>
                 ))}
               </select>
-              {errors.district && (
-                <p className="mt-1 text-xs text-red-700">{errors.district}</p>
-              )}
             </div>
+
+            {selectedState && (
+              <div>
+                <label
+                  htmlFor="auth-district"
+                  className="block text-sm font-medium text-[#202B24] mb-1.5"
+                >
+                  District
+                </label>
+                <select
+                  id="auth-district"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                  className="cc-input px-3.5 py-2.5"
+                >
+                  {getDistrictsForState(selectedState).map((dist) => (
+                    <option key={dist} value={dist}>
+                      {dist}
+                    </option>
+                  ))}
+                </select>
+                {errors.district && (
+                  <p className="mt-1 text-xs text-red-700">{errors.district}</p>
+                )}
+              </div>
+            )}
           </>
         )}
 

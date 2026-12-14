@@ -23,11 +23,12 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import { KARNATAKA_DISTRICTS, WASTE_CATEGORIES } from '../data/categories';
+import { WASTE_CATEGORIES } from '../data/categories';
 import {
   INDIA_STATES,
   INDIA_STATE_BY_ID,
   getDistrictsForState,
+  getStateIdForDistrict,
 } from '../data/indiaStates';
 import {
   AvailabilityWindow,
@@ -132,6 +133,7 @@ export function MarketplaceView({
 
   // Alert rule form state
   const [alertCategory, setAlertCategory] = useState<WasteCategoryId | 'all'>('all');
+  const [alertState, setAlertState] = useState<string>('');
   const [alertDistrict, setAlertDistrict] = useState<string>('all');
   const [alertMinTons, setAlertMinTons] = useState<string>('1');
   const [alertSavedNotice, setAlertSavedNotice] = useState('');
@@ -140,7 +142,10 @@ export function MarketplaceView({
   const [reqBuyerName, setReqBuyerName] = useState(currentUser?.fullName || '');
   const [reqOrg, setReqOrg] = useState(currentUser?.organization || '');
   const [reqCategory, setReqCategory] = useState<WasteCategoryId>('paddy-straw');
-  const [reqDistrict, setReqDistrict] = useState(currentUser?.district || 'Mandya');
+  const [reqState, setReqState] = useState<string>(() =>
+    getStateIdForDistrict(currentUser?.district)
+  );
+  const [reqDistrict, setReqDistrict] = useState(currentUser?.district || '');
   const [reqTaluk, setReqTaluk] = useState('');
   const [reqMinQty, setReqMinQty] = useState('5');
   const [reqTransport, setReqTransport] =
@@ -567,24 +572,53 @@ export function MarketplaceView({
 
               <div className="lg:col-span-3">
                 <label
-                  htmlFor="req-district"
+                  htmlFor="req-state"
                   className="block text-xs font-semibold text-[#202B24] mb-1"
                 >
-                  Buyer District
+                  Buyer State
                 </label>
                 <select
-                  id="req-district"
-                  value={reqDistrict}
-                  onChange={(e) => setReqDistrict(e.target.value)}
+                  id="req-state"
+                  value={reqState}
+                  onChange={(e) => {
+                    const nextState = e.target.value;
+                    setReqState(nextState);
+                    const districts = nextState ? getDistrictsForState(nextState) : [];
+                    setReqDistrict(districts[0] ?? '');
+                  }}
                   className="cc-input !min-h-[40px] px-3 py-2"
                 >
-                  {KARNATAKA_DISTRICTS.map((dist) => (
-                    <option key={dist} value={dist}>
-                      {dist}
+                  <option value="">Select State</option>
+                  {INDIA_STATES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
                     </option>
                   ))}
                 </select>
               </div>
+
+              {reqState && (
+                <div className="lg:col-span-3">
+                  <label
+                    htmlFor="req-district"
+                    className="block text-xs font-semibold text-[#202B24] mb-1"
+                  >
+                    Buyer District
+                  </label>
+                  <select
+                    id="req-district"
+                    value={reqDistrict}
+                    onChange={(e) => setReqDistrict(e.target.value)}
+                    className="cc-input !min-h-[40px] px-3 py-2"
+                  >
+                    {getDistrictsForState(reqState).map((dist) => (
+                      <option key={dist} value={dist}>
+                        {dist}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="lg:col-span-3">
                 <label
@@ -943,25 +977,55 @@ export function MarketplaceView({
 
               <div className="lg:col-span-3">
                 <label
-                  htmlFor="alert-district"
+                  htmlFor="alert-state"
                   className="block text-xs font-semibold text-[#202B24] mb-1"
                 >
-                  Karnataka District
+                  State
                 </label>
                 <select
-                  id="alert-district"
-                  value={alertDistrict}
-                  onChange={(e) => setAlertDistrict(e.target.value)}
+                  id="alert-state"
+                  value={alertState}
+                  onChange={(e) => {
+                    const nextState = e.target.value;
+                    setAlertState(nextState);
+                    setAlertDistrict('all');
+                  }}
                   className="cc-input !min-h-[42px] px-3 py-2"
                 >
-                  <option value="all">Any District</option>
-                  {KARNATAKA_DISTRICTS.map((dist) => (
-                    <option key={dist} value={dist}>
-                      {dist}
+                  <option value="">All States</option>
+                  {INDIA_STATES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}
                     </option>
                   ))}
                 </select>
               </div>
+
+              {alertState && (
+                <div className="lg:col-span-3">
+                  <label
+                    htmlFor="alert-district"
+                    className="block text-xs font-semibold text-[#202B24] mb-1"
+                  >
+                    District
+                  </label>
+                  <select
+                    id="alert-district"
+                    value={alertDistrict}
+                    onChange={(e) => setAlertDistrict(e.target.value)}
+                    className="cc-input !min-h-[42px] px-3 py-2"
+                  >
+                    <option value="all">
+                      Any {INDIA_STATE_BY_ID[alertState]?.name ?? ''} District
+                    </option>
+                    {getDistrictsForState(alertState).map((dist) => (
+                      <option key={dist} value={dist}>
+                        {dist}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               <div className="lg:col-span-2">
                 <label
@@ -1126,29 +1190,31 @@ export function MarketplaceView({
               </select>
             </div>
 
-            {/* District */}
-            <div className="lg:col-span-2">
-              <label htmlFor="market-district" className="sr-only">
-                Filter by district
-              </label>
-              <select
-                id="market-district"
-                value={filters.district}
-                onChange={(e) => onUpdateFilters({ district: e.target.value })}
-                className="cc-input px-3 py-2"
-              >
-                <option value="all">
-                  {filters.state && filters.state !== 'all' && INDIA_STATE_BY_ID[filters.state]
-                    ? `All ${INDIA_STATE_BY_ID[filters.state].name} Districts`
-                    : 'All Districts'}
-                </option>
-                {getDistrictsForState(filters.state).map((dist) => (
-                  <option key={dist} value={dist}>
-                    {dist}
+            {/* District (visible after selecting a State) */}
+            {((filters.state && filters.state !== 'all') || filters.district !== 'all') && (
+              <div className="lg:col-span-2">
+                <label htmlFor="market-district" className="sr-only">
+                  Filter by district
+                </label>
+                <select
+                  id="market-district"
+                  value={filters.district}
+                  onChange={(e) => onUpdateFilters({ district: e.target.value })}
+                  className="cc-input px-3 py-2"
+                >
+                  <option value="all">
+                    {filters.state && filters.state !== 'all' && INDIA_STATE_BY_ID[filters.state]
+                      ? `All ${INDIA_STATE_BY_ID[filters.state].name} Districts`
+                      : 'All Districts'}
                   </option>
-                ))}
-              </select>
-            </div>
+                  {getDistrictsForState(filters.state).map((dist) => (
+                    <option key={dist} value={dist}>
+                      {dist}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             {/* Minimum Quantity & Availability */}
             <div className="lg:col-span-3 grid grid-cols-2 gap-2.5">
