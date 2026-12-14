@@ -45,22 +45,78 @@ interface HomepageSectionsProps {
   onSubmitContact: (submission: Omit<ContactSubmission, 'id' | 'createdAt'>) => void;
 }
 
-const PROBLEM_STATEMENTS = [
+type ProblemIconType = 'wheat' | 'factory' | 'farmer-support' | 'air-pollution';
+
+function ProblemCardIcon({ type }: { type: ProblemIconType }) {
+  switch (type) {
+    case 'wheat':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path d="M9 24L21 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M23 24L11 10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          <ellipse cx="18.5" cy="12" rx="1.6" ry="2.8" transform="rotate(35 18.5 12)" fill="currentColor" />
+          <ellipse cx="15.5" cy="15.5" rx="1.6" ry="2.8" transform="rotate(35 15.5 15.5)" fill="currentColor" />
+          <ellipse cx="12.5" cy="19" rx="1.6" ry="2.8" transform="rotate(35 12.5 19)" fill="currentColor" />
+          <ellipse cx="13.5" cy="12" rx="1.6" ry="2.8" transform="rotate(-35 13.5 12)" fill="currentColor" />
+          <ellipse cx="16.5" cy="15.5" rx="1.6" ry="2.8" transform="rotate(-35 16.5 15.5)" fill="currentColor" />
+          <ellipse cx="19.5" cy="19" rx="1.6" ry="2.8" transform="rotate(-35 19.5 19)" fill="currentColor" />
+        </svg>
+      );
+    case 'factory':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path d="M6 26V15L12 18V15L18 18V15L24 18V26H6Z" fill="currentColor" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M10 15V10H12.5V15" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M16 15V10H18.5V15" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+          <path d="M10.5 8C10.5 6.8 12 6.8 12.5 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M16.5 8C16.5 6.8 18 6.8 18.5 6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          <rect x="13" y="21" width="4" height="5" fill="currentColor" />
+        </svg>
+      );
+    case 'farmer-support':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <circle cx="16" cy="7.5" r="2.8" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M16 6.2V7.6L16.9 8.1" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          <circle cx="16" cy="15.5" r="2.7" fill="currentColor" />
+          <path d="M11.2 24.5C11.2 21.6 13.3 19.8 16 19.8C18.7 19.8 20.8 21.6 20.8 24.5H11.2Z" fill="currentColor" />
+          <rect x="6.5" y="13.5" width="4" height="5" rx="0.8" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M21.5 14.2H25.5V17.4H23.2L21.8 18.6V17.4H21.5V14.2Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'air-pollution':
+      return (
+        <svg viewBox="0 0 32 32" fill="none" className="h-7 w-7" aria-hidden="true">
+          <path
+            d="M10.5 17.5H21.5C23.4 17.5 25 16 25 14.1C25 12.4 23.7 11 22 10.8C21.3 8.6 19.3 7 16.9 7C14.2 7 12 9 11.7 11.6C9.6 11.8 8 13.4 8 15.4C8 16.6 9.1 17.5 10.5 17.5Z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <path d="M11 25C11 22.8 12.6 22 12.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M16 25C16 22.8 17.6 22 17.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+          <path d="M21 25C21 22.8 22.6 22 22.6 19.8" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+        </svg>
+      );
+  }
+}
+
+const PROBLEM_STATEMENTS: { iconType: ProblemIconType; statement: string }[] = [
   {
-    index: '01',
+    iconType: 'wheat',
     statement: 'Crop residue is burned instead of utilized.',
   },
   {
-    index: '02',
+    iconType: 'factory',
     statement: 'Bioenergy plants struggle to secure reliable feedstock.',
   },
   {
-    index: '03',
+    iconType: 'farmer-support',
     statement:
       'Farmers lack access to integrated support systems that improve farm productivity and long-term profitability.',
   },
   {
-    index: '04',
+    iconType: 'air-pollution',
     statement: 'Air pollution and soil degradation continue to rise.',
   },
 ];
@@ -371,10 +427,10 @@ export function HomepageSections({
               </div>
 
               <EditorialImage
-                src={ASSETS.problemResidue}
-                alt="Freshly harvested agricultural crop residue spread across farmland in India"
+                src={ASSETS.problemBurning}
+                alt="Agricultural crop residue burning in open farmland after harvest"
                 className="aspect-[4/3] lg:flex-1 rounded-[16px] border border-[#E2E9E2] shadow-md"
-                fallbackTitle="Untapped Indian Agricultural Residue"
+                fallbackTitle="Crop Residue Burning"
               />
             </div>
 
@@ -382,13 +438,13 @@ export function HomepageSections({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {PROBLEM_STATEMENTS.map((point) => (
                   <article
-                    key={point.index}
-                    className="cc-card p-6 flex flex-col justify-start"
+                    key={point.iconType}
+                    className="cc-card p-6 sm:p-7 flex flex-col items-center justify-center text-center"
                   >
-                    <span className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#D9A441] tabular-nums">
-                      {point.index}
-                    </span>
-                    <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg sm:text-xl font-bold text-[#202B24] leading-snug">
+                    <div className="h-14 w-14 rounded-full border border-[#D49A3A] bg-[#FDF5E8] text-[#C97C14] flex items-center justify-center shrink-0">
+                      <ProblemCardIcon type={point.iconType} />
+                    </div>
+                    <h3 className="mt-4 font-[family-name:var(--font-display)] text-base sm:text-lg font-semibold text-[#202B24] leading-snug">
                       {point.statement}
                     </h3>
                   </article>

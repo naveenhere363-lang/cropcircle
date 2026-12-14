@@ -9,6 +9,10 @@ export const ASSETS = {
     '../assets/images/problem_agri_residue_1797168445257.jpg',
     import.meta.url
   ).href,
+  problemBurning: new URL(
+    '../assets/images/problem_stubble_burning.jpg',
+    import.meta.url
+  ).href,
   paddyStraw: new URL(
     '../assets/images/waste_paddy_straw_1797168448050.jpg',
     import.meta.url
@@ -23,6 +27,42 @@ export const ASSETS = {
   ).href,
   arecanutGroundnut: new URL(
     '../assets/images/waste_arecanut_groundnut_1797168448692.jpg',
+    import.meta.url
+  ).href,
+  arecanutHusk: new URL(
+    '../assets/images/waste_arecanut_husk.jpg',
+    import.meta.url
+  ).href,
+  wheatStraw: new URL(
+    '../assets/images/waste_wheat_straw.jpg',
+    import.meta.url
+  ).href,
+  cornStover: new URL(
+    '../assets/images/waste_corn_stover.jpg',
+    import.meta.url
+  ).href,
+  mustardStalks: new URL(
+    '../assets/images/waste_mustard_stalks.jpg',
+    import.meta.url
+  ).href,
+  cottonStalks: new URL(
+    '../assets/images/waste_cotton_stalks.jpg',
+    import.meta.url
+  ).href,
+  soybeanPulseHusk: new URL(
+    '../assets/images/waste_soybean_pulse_husk.jpg',
+    import.meta.url
+  ).href,
+  sunflowerSesame: new URL(
+    '../assets/images/waste_sunflower_sesame.jpg',
+    import.meta.url
+  ).href,
+  milletSorghum: new URL(
+    '../assets/images/waste_millet_sorghum.jpg',
+    import.meta.url
+  ).href,
+  otherResidues: new URL(
+    '../assets/images/waste_other_residues.jpg',
     import.meta.url
   ).href,
 } as const;
@@ -94,7 +134,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Biomass pellets · briquettes · packaging pulp',
     keyRegions: 'Raichur, Koppal, Mandya, Shivamogga',
     imageUrl: ASSETS.paddyStraw,
-    imageClassName: 'origin-[92%_58%] scale-[1.85]',
   },
   {
     id: 'rice-straw-stubble',
@@ -104,7 +143,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Bio-CNG feedstock · boiler fuel · mulch',
     keyRegions: 'Ballari, Koppal, Raichur, Davanagere',
     imageUrl: ASSETS.problemResidue,
-    imageClassName: 'origin-[46%_78%] scale-[1.35]',
   },
   {
     id: 'rice-husk',
@@ -114,7 +152,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Industrial boilers · silica ash · co-firing',
     keyRegions: 'Davanagere, Ballari, Raichur, Mysuru',
     imageUrl: ASSETS.paddyStraw,
-    imageClassName: 'origin-[34%_84%] scale-[2.25]',
   },
   {
     id: 'wheat-straw',
@@ -123,7 +160,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Clean golden stalks from North Karnataka wheat fields suited for livestock feed, mulching, and molded pulp.',
     typicalUses: 'Fodder · mushroom cultivation · bio-packaging',
     keyRegions: 'Dharwad, Belagavi, Gadag, Vijayapura',
-    botanicalVariant: 'wheat',
+    imageUrl: ASSETS.wheatStraw,
   },
   {
     id: 'corn-stover',
@@ -132,7 +169,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Dry corn cobs, husks, and stover stalks harvested across central Karnataka for biomass fuel and silage.',
     typicalUses: 'Corn-cob grits · biomass pellets · fodder',
     keyRegions: 'Davanagere, Haveri, Belagavi, Chitradurga',
-    botanicalVariant: 'maize',
+    imageUrl: ASSETS.cornStover,
   },
   {
     id: 'sugarcane-bagasse',
@@ -142,7 +179,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Molded tableware · paperboard · cogeneration',
     keyRegions: 'Mandya, Belagavi, Bagalkot, Vijayapura',
     imageUrl: ASSETS.sugarcaneBagasse,
-    imageClassName: 'origin-[14%_80%] scale-[1.85]',
   },
   {
     id: 'sugarcane-trash',
@@ -152,7 +188,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Biomass briquettes · bio-CNG · organic mulch',
     keyRegions: 'Belagavi, Mandya, Bagalkot',
     imageUrl: ASSETS.sugarcaneBagasse,
-    imageClassName: 'origin-[90%_78%] scale-[1.9]',
   },
   {
     id: 'mustard-stalks',
@@ -161,7 +196,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Dry woody mustard stalks with high calorific value, ideal for biomass briquettes, pellets, and thermal kilns.',
     typicalUses: 'High-calorific briquettes · pellets · brick kilns',
     keyRegions: 'Vijayapura, Kalaburagi, Gadag, Bagalkot',
-    botanicalVariant: 'mustard',
+    imageUrl: ASSETS.mustardStalks,
   },
   {
     id: 'cotton-stalks',
@@ -170,7 +205,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Dense woody post-harvest cotton stalks suited for chipping, biomass pellets, biochar, and particleboard.',
     typicalUses: 'Biomass pellets · particleboard · biochar',
     keyRegions: 'Raichur, Haveri, Dharwad, Kalaburagi',
-    botanicalVariant: 'cotton',
+    imageUrl: ASSETS.cottonStalks,
   },
   {
     id: 'coconut-husk',
@@ -180,7 +215,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'Coir fiber · cocopeat · biomass fuel',
     keyRegions: 'Tumakuru, Hassan, Udupi, Dakshina Kannada',
     imageUrl: ASSETS.coconutHusk,
-    imageClassName: 'origin-[30%_75%] scale-[1.25]',
   },
   {
     id: 'arecanut-husk',
@@ -189,8 +223,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Abundant plantation husk from Malnad and coastal estates for composite boards, compost, and thermal fuel.',
     typicalUses: 'Fiberboard · boiler fuel · organic compost',
     keyRegions: 'Shivamogga, Chikkamagaluru, Dakshina Kannada',
-    imageUrl: ASSETS.arecanutGroundnut,
-    imageClassName: 'origin-[16%_70%] scale-[1.95]',
+    imageUrl: ASSETS.arecanutHusk,
   },
   {
     id: 'groundnut-shells',
@@ -200,7 +233,6 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     typicalUses: 'High-calorific briquettes · activated carbon',
     keyRegions: 'Chitradurga, Tumakuru, Gadag, Ballari',
     imageUrl: ASSETS.arecanutGroundnut,
-    imageClassName: 'origin-[90%_72%] scale-[1.95]',
   },
   {
     id: 'soybean-pulse-husk',
@@ -209,7 +241,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Threshed tur, gram, and soybean pods and stalks used for cattle feed blends and biomass briquetting.',
     typicalUses: 'Biomass briquettes · feed supplement · compost',
     keyRegions: 'Kalaburagi, Bidar, Belagavi, Dharwad',
-    botanicalVariant: 'pulse',
+    imageUrl: ASSETS.soybeanPulseHusk,
   },
   {
     id: 'sunflower-sesame-stalks',
@@ -218,7 +250,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Dried oilseed stalks and heads gathered from dryland farms for biomass fuel and organic soil carbon.',
     typicalUses: 'Thermal fuel · biochar · pellets',
     keyRegions: 'Bagalkot, Gadag, Koppal, Raichur',
-    botanicalVariant: 'sunflower',
+    imageUrl: ASSETS.sunflowerSesame,
   },
   {
     id: 'millet-sorghum-stover',
@@ -227,7 +259,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Ragi, jowar, and bajra post-harvest stalks available across southern and northern Karnataka.',
     typicalUses: 'Fodder · bio-energy · rural bedding',
     keyRegions: 'Hassan, Tumakuru, Vijayapura, Chitradurga',
-    botanicalVariant: 'millet',
+    imageUrl: ASSETS.milletSorghum,
   },
   {
     id: 'other-crop-residues',
@@ -236,7 +268,7 @@ export const WASTE_CATEGORIES: WasteCategory[] = [
     shortDescription: 'Banana pseudostems, coffee husk, cashew shell, castor stalks, and all other farm-level crop by-products.',
     typicalUses: 'Specialty fibers · bio-compost · industrial fuel',
     keyRegions: 'All Karnataka Districts',
-    botanicalVariant: 'other',
+    imageUrl: ASSETS.otherResidues,
   },
 ];
 
