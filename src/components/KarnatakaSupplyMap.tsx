@@ -2,7 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import indiaMap from '@svg-maps/india';
 import { ArrowLeft, Globe2, MapPin, RotateCcw } from 'lucide-react';
 import { KARNATAKA_MAP_NODES, WASTE_CATEGORIES } from '../data/categories';
-import { INDIA_STATE_BY_ID } from '../data/indiaStates';
+import {
+  INDIA_STATE_BY_ID,
+  getDistrictCropDetail,
+  getStateTopCrops,
+} from '../data/indiaStates';
 import { WasteListing } from '../types/marketplace';
 
 interface KarnatakaSupplyMapProps {
@@ -66,6 +70,7 @@ export function KarnatakaSupplyMap({
   );
   const [internalStateId, setInternalStateId] = useState<string>('ka');
   const [hoveredStateId, setHoveredStateId] = useState<string | null>(null);
+  const [districtFilterText, setDistrictFilterText] = useState<string>('');
 
   const activeStateId =
     selectedState && selectedState !== 'all' ? selectedState : internalStateId;
@@ -145,20 +150,34 @@ export function KarnatakaSupplyMap({
   const selectedStateInfo = INDIA_STATE_BY_ID[activeStateId] ?? null;
 
   const displayedStateDistricts = useMemo(() => {
-    if (activeStateId === 'ka') {
-      return activeDistrictList;
-    }
     if (!selectedStateInfo) return [];
-    return selectedStateInfo.districts.map((district) => {
+    const q = districtFilterText.trim().toLowerCase();
+    const mapped = selectedStateInfo.districts.map((district) => {
       const stats = districtStats.get(district);
+      const cropDetail = getDistrictCropDetail(selectedStateInfo.id, district);
       return {
         district,
         count: stats?.count ?? 0,
         tons: stats?.tons ?? 0,
         categoryNames: stats?.categoryNames ?? [],
+        ...cropDetail,
       };
     });
-  }, [activeStateId, activeDistrictList, selectedStateInfo, districtStats]);
+    const filtered = q
+      ? mapped.filter(
+          (entry) =>
+            entry.district.toLowerCase().includes(q) ||
+            entry.majorCrops.toLowerCase().includes(q) ||
+            entry.mainResidues.toLowerCase().includes(q)
+        )
+      : mapped;
+    return filtered.sort((a, b) => b.tons - a.tons);
+  }, [selectedStateInfo, districtStats, districtFilterText]);
+
+  const selectedDistrictDetail =
+    selectedDistrict !== 'all'
+      ? getDistrictCropDetail(selectedStateInfo?.id, selectedDistrict)
+      : null;
 
   return (
     <div
@@ -520,8 +539,23 @@ export function KarnatakaSupplyMap({
                   {selectedStateInfo ? `, ${selectedStateInfo.name}` : ''}
                 </h3>
               </div>
+              {selectedDistrictDetail && (
+                <div className="mt-2.5 space-y-1.5 text-xs text-[#202B24] border-b border-[#E2E9E2] pb-2.5">
+                  <p>
+                    <strong className="font-semibold text-[#174D35]">Grows Most:</strong>{' '}
+                    {selectedDistrictDetail.majorCrops}
+                  </p>
+                  <p>
+                    <strong className="font-semibold text-[#174D35]">Main Residues:</strong>{' '}
+                    {selectedDistrictDetail.mainResidues}
+                  </p>
+                  <p className="text-[#68766D] leading-relaxed">
+                    {selectedDistrictDetail.details}
+                  </p>
+                </div>
+              )}
               {selectedStats ? (
-                <div className="mt-3 space-y-2 text-sm text-[#68766D]">
+                <div className="mt-2.5 space-y-1.5 text-sm text-[#68766D]">
                   <p className="font-[family-name:var(--font-mono)] text-xs font-semibold text-[#174D35]">
                     {selectedStats.count} active{' '}
                     {selectedStats.count === 1 ? 'listing' : 'listings'} ·{' '}
@@ -542,7 +576,7 @@ export function KarnatakaSupplyMap({
                 </p>
               )}
             </div>
-          ) : activeStateId !== 'ka' && selectedStateInfo ? (
+          ) : selectedStateInfo ? (
             <div className="bg-[#F8FAF6] border border-[#E2E9E2] rounded-[14px] p-4">
               <div className="flex items-center gap-2 text-[#174D35]">
                 <Globe2 className="h-4 w-4 text-[#36865A]" aria-hidden="true" />
@@ -550,37 +584,38 @@ export function KarnatakaSupplyMap({
                   {selectedStateInfo.name}
                 </h3>
               </div>
-              <p className="mt-2 text-xs text-[#68766D] leading-relaxed">
-                Key residues: {selectedStateInfo.residueProfile}
-              </p>
-              <p className="mt-2 text-xs text-[#68766D] leading-relaxed">
-                Select any district of {selectedStateInfo.name} below, or switch back
-                to Karnataka ({totalOverview.lots} live lots · {totalOverview.tons} MT).
-              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2.5">
+                {getStateTopCrops(selectedStateInfo.id).map((crop) => (
+                  <div
+                    key={crop}
+                    className="rounded-[10px] border border-[#E2E9E2] bg-[#FFFFFF] px-3 py-2.5 text-center shadow-2xs"
+                  >
+                    <p className="text-xs sm:text-sm font-semibold text-[#174D35] truncate">
+                      {crop}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
-          ) : (
-            <div className="bg-[#F8FAF6] border border-[#E2E9E2] rounded-[14px] p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#36865A]">
-                Pan-India Marketplace · Live Supply Hub
-              </p>
-              <p className="mt-1 text-sm text-[#202B24] leading-relaxed">
-                Active agricultural residue supply across{' '}
-                <strong className="font-semibold text-[#174D35]">
-                  {activeDistrictList.length} Karnataka districts
-                </strong>{' '}
-                ({totalOverview.lots} lots · {totalOverview.tons} MT). Click any
-                state on the India map to inspect its respective districts.
-              </p>
-            </div>
-          )}
+          ) : null}
 
           <div>
-            <p className="text-xs font-semibold text-[#68766D] mb-2">
-              {selectedStateInfo
-                ? `Districts in ${selectedStateInfo.name} (${displayedStateDistricts.length})`
-                : 'Districts with Active Supply'}
-            </p>
-            <div className="divide-y divide-[#E2E9E2] border border-[#E2E9E2] rounded-[14px] max-h-[340px] overflow-y-auto bg-[#FFFFFF]">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-xs font-semibold text-[#68766D]">
+                {selectedStateInfo
+                  ? `Districts in ${selectedStateInfo.name} (${displayedStateDistricts.length})`
+                  : 'Districts with Active Supply'}
+              </p>
+              <input
+                type="text"
+                value={districtFilterText}
+                onChange={(e) => setDistrictFilterText(e.target.value)}
+                placeholder="Search district or crop..."
+                aria-label="Search districts or crops"
+                className="cc-input !min-h-[32px] !w-44 px-2.5 py-1 text-xs"
+              />
+            </div>
+            <div className="divide-y divide-[#E2E9E2] border border-[#E2E9E2] rounded-[14px] max-h-[360px] overflow-y-auto bg-[#FFFFFF]">
               {displayedStateDistricts.map((entry) => {
                 const isSelected = selectedDistrict === entry.district;
                 return (
@@ -593,7 +628,7 @@ export function KarnatakaSupplyMap({
                       }
                       onSelectDistrict(isSelected ? 'all' : entry.district);
                     }}
-                    className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                    className={`w-full px-3.5 py-3 text-left flex items-start justify-between gap-3 transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-[#E9F3E9] text-[#174D35]'
                         : 'hover:bg-[#F8FAF6] text-[#202B24]'
@@ -603,14 +638,11 @@ export function KarnatakaSupplyMap({
                       <p className="text-sm font-semibold truncate">
                         {entry.district}
                       </p>
-                      <p className="text-xs text-[#68766D] truncate">
-                        {entry.categoryNames.length > 0
-                          ? `${entry.categoryNames.slice(0, 2).join(', ')}${
-                              entry.categoryNames.length > 2
-                                ? ` +${entry.categoryNames.length - 2} more`
-                                : ''
-                            }`
-                          : 'Click to filter or set alert'}
+                      <p className="text-xs font-medium text-[#36865A] truncate mt-0.5">
+                        Grows: {entry.majorCrops}
+                      </p>
+                      <p className="text-[11px] text-[#68766D] line-clamp-2 mt-0.5 leading-snug">
+                        {entry.mainResidues} — {entry.details}
                       </p>
                     </div>
                     <div className="text-right shrink-0">

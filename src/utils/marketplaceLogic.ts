@@ -449,21 +449,42 @@ export function validateQuoteInquiryInput(
 export interface AuthInput {
   mode: 'login' | 'register';
   fullName: string;
-  email: string;
-  password: string;
+  phone: string;
+  otp: string;
+  expectedOtp?: string;
+  otpSent?: boolean;
   district: string;
   organization: string;
 }
 
+export function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith('0')) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
 export function validateAuthInput(input: AuthInput): Record<string, string> {
   const errors: Record<string, string> = {};
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phoneDigits = normalizeIndianPhone(input.phone);
 
-  if (!emailPattern.test(input.email.trim())) {
-    errors.email = 'Enter a valid email address.';
+  if (!/^\d{10}$/.test(phoneDigits)) {
+    errors.phone = 'Enter a valid 10-digit mobile number.';
   }
-  if (input.password.length < 6) {
-    errors.password = 'Password must be at least 6 characters.';
+
+  if (input.otpSent) {
+    const otpDigits = input.otp.trim();
+    if (!/^\d{6}$/.test(otpDigits)) {
+      errors.otp = 'Enter the 6-digit OTP.';
+    } else if (input.expectedOtp && otpDigits !== input.expectedOtp) {
+      errors.otp = 'Incorrect OTP. Please check and try again.';
+    }
+  } else {
+    errors.otp = 'Click Send OTP to verify your phone number.';
   }
 
   if (input.mode === 'register') {
@@ -471,7 +492,7 @@ export function validateAuthInput(input: AuthInput): Record<string, string> {
       errors.fullName = 'Enter your full name.';
     }
     if (!input.district.trim()) {
-      errors.district = 'Select your Karnataka district.';
+      errors.district = 'Select your state and district.';
     }
   }
 

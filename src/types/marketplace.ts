@@ -45,8 +45,10 @@ export interface WasteCategory {
 export interface UserAccount {
   id: string;
   fullName: string;
-  email: string;
+  phone?: string;
+  email?: string;
   role: UserRole;
+  state?: string;
   district: string;
   organization?: string;
   verified?: boolean;

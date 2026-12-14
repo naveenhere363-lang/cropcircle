@@ -304,9 +304,21 @@ test('validateBuyerRequirementInput, validateQuoteInquiryInput, matchesAlertRule
   assert.equal(validateAuthInput({
     mode: 'login',
     fullName: '',
-    email: 'bad-email',
-    password: '123',
+    phone: '12345',
+    otp: '123',
+    otpSent: true,
+    expectedOtp: '654321',
     district: '',
     organization: '',
-  }).email !== undefined, true);
+  }).phone !== undefined, true);
+  assert.equal(validateAuthInput({
+    mode: 'login',
+    fullName: '',
+    phone: '9876543210',
+    otp: '654321',
+    otpSent: true,
+    expectedOtp: '654321',
+    district: '',
+    organization: '',
+  }).otp, undefined);
 });

@@ -1815,7 +1815,10 @@ export function SellWasteView({
 
                     <div>
                       <p className="text-xs text-[#68766D]">
-                        Registered email: <strong className="text-[#202B24]">{currentUser.email}</strong>
+                        Registered phone:{' '}
+                        <strong className="text-[#202B24]">
+                          {currentUser.phone ? `+91 ${currentUser.phone}` : currentUser.email}
+                        </strong>
                       </p>
                     </div>
 
