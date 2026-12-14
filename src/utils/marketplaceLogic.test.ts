@@ -15,10 +15,12 @@ import {
 } from '../types/marketplace';
 import {
   canListingJoinGroup,
+  computeAdminRevenueBreakdown,
   computeGroupCombinedQuantity,
   computeImpactMetrics,
   convertToTonnes,
   filterAndSortListings,
+  isAdminUser,
   matchNearbyBuyers,
   matchesAlertRule,
   validateAuthInput,
@@ -321,4 +323,33 @@ test('validateBuyerRequirementInput, validateQuoteInquiryInput, matchesAlertRule
     district: '',
     organization: '',
   }).otp, undefined);
+
+  assert.equal(
+    isAdminUser({
+      id: 'admin',
+      fullName: 'Admin',
+      phone: '9481966406',
+      role: 'buyer',
+      district: 'Bengaluru Rural',
+      createdAt: '2026-12-14T00:00:00.000Z',
+    }),
+    true
+  );
+  assert.equal(
+    isAdminUser({
+      id: 'u1',
+      fullName: 'Farmer',
+      phone: '9876543210',
+      role: 'farmer',
+      district: 'Mandya',
+      createdAt: '2026-12-14T00:00:00.000Z',
+    }),
+    false
+  );
+
+  const rev = computeAdminRevenueBreakdown(100000);
+  assert.equal(rev.saleRevenue, 100000);
+  assert.equal(rev.grossProfitCommission, 8000);
+  assert.equal(rev.gstOnCommission, 1440);
+  assert.equal(rev.netProfit, 6560);
 });

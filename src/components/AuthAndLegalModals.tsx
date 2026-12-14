@@ -4,7 +4,11 @@ import {
   getDistrictsForState,
 } from '../data/indiaStates';
 import { UserAccount, UserRole } from '../types/marketplace';
-import { normalizeIndianPhone, validateAuthInput } from '../utils/marketplaceLogic';
+import {
+  ADMIN_PHONE,
+  normalizeIndianPhone,
+  validateAuthInput,
+} from '../utils/marketplaceLogic';
 import { Button, ModalDialog } from './ui/DesignSystem';
 
 interface AuthModalProps {
@@ -56,7 +60,7 @@ export function AuthModal({
       const matched = existingUsers.find(
         (u) => normalizeIndianPhone(u.phone || '') === normalizedPhone
       );
-      if (!matched) {
+      if (!matched && normalizedPhone !== ADMIN_PHONE) {
         setErrors({
           phone:
             'No account found with this phone number on this device. Switch to Register to create one.',
@@ -111,15 +115,31 @@ export function AuthModal({
       const matched = existingUsers.find(
         (u) => normalizeIndianPhone(u.phone || '') === normalizedPhone
       );
-      if (!matched) {
-        setErrors({
-          phone:
-            'No account found with this phone number on this device. Switch to Register to create one.',
-        });
+      if (matched) {
+        onAuthSuccess(matched, false);
+        onClose();
         return;
       }
-      onAuthSuccess(matched, false);
-      onClose();
+      if (normalizedPhone === ADMIN_PHONE) {
+        const adminAccount: UserAccount = {
+          id: 'admin-9481966406',
+          fullName: 'CropCircle Admin',
+          phone: ADMIN_PHONE,
+          role: 'buyer',
+          state: 'ka',
+          district: 'Bengaluru Rural',
+          organization: 'CropCircle Administration',
+          verified: true,
+          createdAt: new Date().toISOString(),
+        };
+        onAuthSuccess(adminAccount, true);
+        onClose();
+        return;
+      }
+      setErrors({
+        phone:
+          'No account found with this phone number on this device. Switch to Register to create one.',
+      });
       return;
     }
 

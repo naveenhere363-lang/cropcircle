@@ -468,6 +468,39 @@ export function normalizeIndianPhone(raw: string): string {
   return digits;
 }
 
+export const ADMIN_PHONE = '9481966406';
+export const COMMISSION_RATE = 0.08;
+export const GST_ON_COMMISSION_RATE = 0.18;
+
+export function isAdminUser(user: UserAccount | null | undefined): boolean {
+  if (!user?.phone) return false;
+  return normalizeIndianPhone(user.phone) === ADMIN_PHONE;
+}
+
+export interface RevenueBreakdown {
+  saleRevenue: number;
+  grossProfitCommission: number;
+  gstOnCommission: number;
+  netProfit: number;
+}
+
+export function computeAdminRevenueBreakdown(
+  saleRevenue: number
+): RevenueBreakdown {
+  const safeSale = Number.isFinite(saleRevenue) && saleRevenue > 0 ? saleRevenue : 0;
+  const grossProfitCommission = Math.round(safeSale * COMMISSION_RATE * 100) / 100;
+  const gstOnCommission =
+    Math.round(grossProfitCommission * GST_ON_COMMISSION_RATE * 100) / 100;
+  const netProfit =
+    Math.round((grossProfitCommission - gstOnCommission) * 100) / 100;
+  return {
+    saleRevenue: Math.round(safeSale * 100) / 100,
+    grossProfitCommission,
+    gstOnCommission,
+    netProfit,
+  };
+}
+
 export function validateAuthInput(input: AuthInput): Record<string, string> {
   const errors: Record<string, string> = {};
   const phoneDigits = normalizeIndianPhone(input.phone);
